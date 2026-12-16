@@ -23,6 +23,7 @@ import {
 } from "@/lib/leaderboards";
 import { getBadgeBonusPoints } from "@/lib/db/badges";
 import { loadAcceptedCoAuthorsMap } from "@/lib/db/co-authors";
+import { loadDemoUserIds } from "@/lib/db/demo-profiles";
 import { loadBlocklistedProjectIds } from "@/lib/db/moderation-actions";
 import {
   selectFreshCreators,
@@ -243,7 +244,7 @@ async function loadLeaderboardData(): Promise<LeaderboardData> {
   // Per-project and per-profile aggregates are computed in Postgres by the
   // leaderboard_*_stats views, so we fetch O(projects) + O(profiles) compact
   // rows instead of every vote / media / skill / section row.
-  const [projectStats, profileStats] = await Promise.all([
+  const [allProjectStats, allProfileStats, demoUserIds] = await Promise.all([
     fetchAll<ProjectStatsRow>(
       () =>
         supabase
@@ -256,7 +257,18 @@ async function loadLeaderboardData(): Promise<LeaderboardData> {
           .from("leaderboard_profile_stats")
           .select("*") as unknown as PagedQuery<ProfileStatsRow>,
     ),
+    loadDemoUserIds(supabase),
   ]);
+
+  // Demo profiles are samples, not people: they never compete, never earn a
+  // rank badge and never appear on a board. Their pages fall back to the
+  // persisted score.
+  const projectStats = allProjectStats.filter(
+    (p) => !demoUserIds.has(p.owner_id),
+  );
+  const profileStats = allProfileStats.filter(
+    (p) => !demoUserIds.has(p.user_id),
+  );
 
   // index: profile by user_id
   const profileByUserId = new Map(profileStats.map((p) => [p.user_id, p]));

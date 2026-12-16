@@ -43,6 +43,7 @@ import type { ContentAuthor } from "@/lib/co-authors";
 import { getProfileVoteSummary } from "@/lib/db/profile-votes";
 import { getProjectVoteSummary } from "@/lib/db/project-votes";
 import { getCreatorRatings, getProjectRatings } from "@/lib/db/leaderboards";
+import { isDemoUser } from "@/lib/db/demo-profiles";
 import {
   applyViewerCustomizationPreference,
   normalizeProfileSettings,
@@ -216,6 +217,8 @@ export type PublicProjectPageData = {
   rating: number | null;
   /** Denormalized per-user view count (0 until the views migration is applied). */
   viewsCount: number;
+  /** The author is a demo profile (a sample, not a real person). */
+  ownerIsDemo: boolean;
   isAuthenticated: boolean;
   isOwner: boolean;
   isBookmarked: boolean;
@@ -299,6 +302,8 @@ export type PublicProfilePageData = {
   // Composite creator rating (0-100) — the same value shown on the talents
   // cards and homepage leaderboard. Null when the profile is not ranked yet.
   profileRating: number | null;
+  /** A sample portfolio run by the platform, not a real person. */
+  isDemo: boolean;
   isAuthenticated: boolean;
   isOwner: boolean;
   isBookmarked: boolean;
@@ -373,6 +378,7 @@ async function loadPublicProjectPageData(
     coAuthorsMap,
     companyLinks,
     budget,
+    ownerIsDemo,
   ] = await Promise.all([
       supabase
         .from("profiles")
@@ -416,6 +422,7 @@ async function loadPublicProjectPageData(
       loadAcceptedCoAuthorsMap(supabase, "project", [typedProject.id]),
       loadProjectCompanyLinks(supabase, typedProject.id),
       getPublicProjectBudget(supabase, typedProject.id),
+      isDemoUser(supabase, typedProject.owner_id),
     ]);
 
   const viewsCount =
@@ -481,6 +488,7 @@ async function loadPublicProjectPageData(
     voteSummary,
     rating: projectRatings[typedProject.id] ?? null,
     viewsCount,
+    ownerIsDemo,
     isAuthenticated: Boolean(user),
     isOwner,
     isBookmarked: Boolean(bookmarkResponse.data),
@@ -565,6 +573,7 @@ async function loadPublicProfilePageData(
     privateDetailsResponse,
     projectRatings,
     creatorRatings,
+    isDemo,
   ] = await Promise.all([
     dataClient
       .from("profile_skills")
@@ -693,6 +702,7 @@ async function loadPublicProfilePageData(
     // rating badge, which would otherwise show only net votes.
     getProjectRatings(),
     getCreatorRatings(),
+    isDemoUser(dataClient, typedProfile.user_id),
   ]);
 
   const profileSettings = normalizeProfileSettings(typedProfile.profile_visibility);
@@ -864,6 +874,7 @@ async function loadPublicProfilePageData(
     hourlyRate: privateDetails.hourlyRate,
     voteSummary,
     profileRating: creatorRatings[typedProfile.id] ?? null,
+    isDemo,
     isAuthenticated: Boolean(user),
     isOwner,
     isBookmarked: Boolean(bookmarkResponse.data),

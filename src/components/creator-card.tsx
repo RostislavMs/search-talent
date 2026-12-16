@@ -16,6 +16,8 @@ type CreatorCardData = {
   technologies?: Array<{ id: number; name: string }>;
   /** «Відкрито до…» status; empty or missing hides the line. */
   openTo?: readonly string[] | null;
+  /** A sample portfolio, not a real person: labelled, no rating, no «open to». */
+  isDemo?: boolean;
 };
 
 export default function CreatorCard({
@@ -26,7 +28,9 @@ export default function CreatorCard({
   dictionary: Pick<Dictionary, "common" | "openTo">;
 }) {
   const name = creator.name || creator.username || dictionary.common.creator;
-  const openToList = formatOpenToList(creator.openTo ?? [], dictionary.openTo.phrases);
+  const openToList = creator.isDemo
+    ? null
+    : formatOpenToList(creator.openTo ?? [], dictionary.openTo.phrases);
 
   return (
     <LocalizedLink
@@ -60,7 +64,11 @@ export default function CreatorCard({
             </p>
           </div>
 
-          {typeof creator.score === "number" && (
+          {creator.isDemo ? (
+            <span className="shrink-0 self-start whitespace-nowrap rounded-full border app-border px-3 py-1 text-xs font-semibold app-muted">
+              {dictionary.common.demo}
+            </span>
+          ) : typeof creator.score === "number" && (
             <span className="font-display shrink-0 self-start whitespace-nowrap rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-on-soft">
               {formatScore(creator.score, dictionary.common)}
             </span>

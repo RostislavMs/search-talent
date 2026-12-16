@@ -175,7 +175,8 @@ export async function generateMetadata({
   // Narrative + thin-content (noindex) decision go through the shared seo
   // helpers so this page and the sitemap can never disagree on indexability.
   const descriptionText = data ? getProjectNarrative(data.project) : "";
-  const isThin = !data || !isProjectIndexable(data.project);
+  // A demo profile's project is a sample: never offered to search engines.
+  const isThin = !data || data.ownerIsDemo || !isProjectIndexable(data.project);
 
   // Canonical always uses the resolved slug-only path, so a legacy
   // `{id}-{slug}` request still points Google at the single canonical

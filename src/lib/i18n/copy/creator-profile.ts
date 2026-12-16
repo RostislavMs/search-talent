@@ -54,6 +54,10 @@ export const creatorProfileCopy = {
     viewAllArticles: "View all articles",
     experienceChip: "{value} of experience",
     ratingChipLabel: "Profile rating: {score}. How it works",
+    demoChip: "Demo profile",
+    demoNote:
+      "An example of what a portfolio in this field can look like.",
+    demoCta: "Build your own",
     visitorView: "View as visitor",
     visitorViewTitle: "This is how a guest sees your page",
     visitorViewHidden: "While the page is on review, guests get “Page not found” instead.",
@@ -120,6 +124,10 @@ export const creatorProfileCopy = {
     viewAllArticles: "Усі статті",
     experienceChip: "{value} досвіду",
     ratingChipLabel: "Рейтинг профілю: {score}. Як рахується",
+    demoChip: "Демо-профіль",
+    demoNote:
+      "Приклад того, як може виглядати портфоліо в цьому напрямі.",
+    demoCta: "Створити своє",
     visitorView: "Переглянути як відвідувач",
     visitorViewTitle: "Так вашу сторінку бачить гість",
     visitorViewHidden: "Поки сторінка на перевірці, гості замість неї бачать «Сторінку не знайдено».",
