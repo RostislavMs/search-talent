@@ -13,6 +13,7 @@ import ProjectCard from "@/components/project-card";
 import {
   getHeroExamplePortfolio,
   getHomeRecentWork,
+  getVisibleUsernames,
   getLatestArticles,
 } from "@/lib/db/marketing";
 import { getLeaderboards } from "@/lib/db/leaderboards";
@@ -243,11 +244,33 @@ export default async function LocalizedHomePage({
 async function HomeBelowContent({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
   const marketing = getMarketingContent(locale);
-  const [leaderboards, latestArticles, recentWork] = await Promise.all([
+  // Example links point at profiles (the demo portfolios); one the admin has
+  // hidden would open on a "not found", so only those a visitor can see stay.
+  const profileHref = /^\/u\/([^/?#]+)$/;
+  const linkedUsernames = marketing.home.features.flatMap((item) =>
+    item.links.flatMap((link) => profileHref.exec(link.href)?.[1] ?? []),
+  );
+  const [leaderboards, latestArticles, recentWork, visibleUsernames] = await Promise.all([
     getLeaderboards(),
     getLatestArticles(4, locale),
     getHomeRecentWork(),
+    getVisibleUsernames(linkedUsernames),
   ]);
+  const features = marketing.home.features.map((item) => {
+    const links = item.links.filter((link) => {
+      const username = profileHref.exec(link.href)?.[1];
+      return !username || visibleUsernames.has(username);
+    });
+    // Every example gone: point at the catalog instead of leaving the card
+    // without anything to check the claim against.
+    return links.length === 0 && item.links.length > 0
+      ? {
+          ...item,
+          linksLabel: "",
+          links: [{ label: marketing.home.featureExamplesFallback, href: "/talents" }],
+        }
+      : { ...item, links };
+  });
   // Rankings of two or three people are not rankings: until enough creators
   // and projects from different authors qualify, the home shows recent work in
   // that place, and the boards return on their own as people join.
@@ -276,7 +299,7 @@ async function HomeBelowContent({ locale }: { locale: Locale }) {
           {marketing.home.featuresTitle}
         </h2>
         <ul className="app-cascade mt-6 grid gap-4 sm:mt-7 md:grid-cols-2 xl:grid-cols-4">
-          {marketing.home.features.map((item, index) => (
+          {features.map((item, index) => (
             <li
               key={item.title}
               style={beat(index)}

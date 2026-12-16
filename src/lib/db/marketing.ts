@@ -715,6 +715,44 @@ const getCachedHomeRecentWork = unstable_cache(loadHomeRecentWork, ["home-recent
   tags: [LEADERBOARDS_CACHE_TAG],
 });
 
+/**
+ * Which of these usernames a visitor can open right now. Read with the public
+ * client, so a profile moderation or the admin's demo switch has hidden is
+ * simply not returned. Cached with the leaderboards, which that switch
+ * refreshes. On an error every name passes: a link too many beats a home page
+ * without its examples.
+ */
+const readVisibleUsernames = unstable_cache(
+  async (usernames: string[]): Promise<string[]> => {
+    const supabase = createPublicReadOnlyClient();
+
+    if (!supabase || usernames.length === 0) {
+      return usernames;
+    }
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("username")
+      .in("username", usernames)
+      .eq("moderation_status", "approved");
+
+    if (error) {
+      console.error("[marketing] visible usernames failed:", error.message);
+      return usernames;
+    }
+
+    return ((data ?? []) as { username: string | null }[])
+      .map((row) => row.username)
+      .filter((name): name is string => Boolean(name));
+  },
+  ["visible-usernames-v1"],
+  { revalidate: 600, tags: [LEADERBOARDS_CACHE_TAG] },
+);
+
+export async function getVisibleUsernames(usernames: string[]): Promise<Set<string>> {
+  return new Set(await readVisibleUsernames([...new Set(usernames)].sort()));
+}
+
 export async function getHomeRecentWork(): Promise<HomeRecentWorkItem[]> {
   try {
     return await getCachedHomeRecentWork();
