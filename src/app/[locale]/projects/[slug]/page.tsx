@@ -786,15 +786,18 @@ export default async function PublicProjectPage({
         </div>
 
         <aside className="app-sticky-pane space-y-4 sm:space-y-6 xl:sticky xl:top-24 xl:max-h-[calc(100vh-7rem)] xl:overflow-y-auto xl:self-start xl:row-span-2">
-          <VoteButtons
-            projectId={project.id}
-            initialVote={voteSummary.currentVote}
-            initialLikes={voteSummary.likes}
-            initialDislikes={voteSummary.dislikes}
-            initialViews={viewsCount}
-            isAuthenticated={isAuthenticated}
-            isOwner={isOwner}
-          />
+          {/* A demo profile's sample work is not rated. */}
+          {!ownerIsDemo && (
+            <VoteButtons
+              projectId={project.id}
+              initialVote={voteSummary.currentVote}
+              initialLikes={voteSummary.likes}
+              initialDislikes={voteSummary.dislikes}
+              initialViews={viewsCount}
+              isAuthenticated={isAuthenticated}
+              isOwner={isOwner}
+            />
+          )}
 
           {owner && (
             <section

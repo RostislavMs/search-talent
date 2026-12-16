@@ -660,8 +660,9 @@ export default function PublicProfileShowcase({
           </div>
 
           {/* Rated after the work, not before it: the score itself is a chip
-              next to the name, the votes come once the visitor has seen why. */}
-          {isOwner ? null : <ProfileVoteButtons profileId={profile.id} initialVote={voteSummary.currentVote} initialLikes={voteSummary.likes} initialDislikes={voteSummary.dislikes} isAuthenticated={isAuthenticated} isOwner={isOwner} className="mt-4 rounded-panel bg-[color:var(--surface-muted)] p-4 sm:mt-6 sm:p-5" />}
+              next to the name, the votes come once the visitor has seen why.
+              A demo profile is a sample, so there is nothing to rate. */}
+          {isOwner || isDemo ? null : <ProfileVoteButtons profileId={profile.id} initialVote={voteSummary.currentVote} initialLikes={voteSummary.likes} initialDislikes={voteSummary.dislikes} isAuthenticated={isAuthenticated} isOwner={isOwner} className="mt-4 rounded-panel bg-[color:var(--surface-muted)] p-4 sm:mt-6 sm:p-5" />}
         </div>
       </div>
     </main>
