@@ -240,6 +240,7 @@ function getSectionFills(presentation: ProfilePresentation): string[] {
 
   switch (presentation.cardStyle) {
     case "outline":
+    case "plain":
       return [presentation.surfaceColor];
     case "glass":
       return fills.map((fill) => compositeHexColor(fill, 0.5, presentation.surfaceColor));

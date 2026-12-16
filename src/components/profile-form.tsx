@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { scrollToStartOf } from "@/lib/scroll-to-start";
 import { useRouter } from "next/navigation";
 import { useCurrentLocale, useDictionary } from "@/lib/i18n/client";
 import { formsCopy } from "@/lib/i18n/copy/forms";
@@ -595,9 +596,9 @@ export default function ProfileForm({
           description:
             "\u0417\u0430\u0434\u0430\u0439\u0442\u0435 \u0432\u043b\u0430\u0441\u043d\u0443 \u043f\u0430\u043b\u0456\u0442\u0440\u0443, \u0448\u0440\u0438\u0444\u0442, \u0444\u043e\u043d \u0456 \u043f\u043e\u0440\u044f\u0434\u043e\u043a \u0431\u043b\u043e\u043a\u0456\u0432, \u0449\u043e\u0431 \u043f\u0443\u0431\u043b\u0456\u0447\u043d\u0438\u0439 \u043f\u0440\u043e\u0444\u0456\u043b\u044c \u0432\u0438\u0433\u043b\u044f\u0434\u0430\u0432 \u044f\u043a \u0432\u0430\u0448 \u043e\u0441\u043e\u0431\u0438\u0441\u0442\u0438\u0439 \u043f\u0440\u043e\u0441\u0442\u0456\u0440.",
           accentColor: "\u0410\u043a\u0446\u0435\u043d\u0442",
-          surfaceColor: "\u041a\u043e\u043b\u0456\u0440 \u0444\u043e\u043d\u0443",
+          surfaceColor: "\u041a\u043e\u043b\u0456\u0440 \u0441\u0442\u043e\u0440\u0456\u043d\u043a\u0438",
           panelColor:
-            "\u041a\u043e\u043b\u0456\u0440 \u043a\u0430\u0440\u0442\u043e\u043a",
+            "\u041a\u043e\u043b\u0456\u0440 \u043f\u043b\u0430\u0448\u043e\u043a \u0456 \u043a\u0430\u0440\u0442\u043e\u043a \u0440\u043e\u0431\u0456\u0442",
           textColor:
             "\u041e\u0441\u043d\u043e\u0432\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442",
           mutedColor:
@@ -609,19 +610,19 @@ export default function ProfileForm({
           backgroundUrl:
             "\u041f\u043e\u0441\u0438\u043b\u0430\u043d\u043d\u044f \u043d\u0430 \u0444\u043e\u043d",
           backgroundHint:
-            "\u041f\u0456\u0434\u0442\u0440\u0438\u043c\u0443\u0454\u0442\u044c\u0441\u044f URL \u0434\u043b\u044f \u0437\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u043d\u044f \u0430\u0431\u043e \u0432\u0456\u0434\u0435\u043e. \u0414\u043b\u044f video \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u043e\u0432\u0443\u0439\u0442\u0435 \u043f\u0440\u044f\u043c\u0435 mp4/webm \u043f\u043e\u0441\u0438\u043b\u0430\u043d\u043d\u044f.",
+            "\u0417\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0442\u0435 \u0444\u043e\u0442\u043e (\u0434\u043e 15 \u041c\u0411) \u0430\u0431\u043e \u043a\u043e\u0440\u043e\u0442\u043a\u0435 \u0432\u0456\u0434\u0435\u043e (\u0434\u043e 120 \u041c\u0411).",
           overlay:
-            "\u0421\u0438\u043b\u0430 \u043e\u0432\u0435\u0440\u043b\u0435\u044e",
+            "\u0417\u0430\u0442\u0435\u043c\u043d\u0435\u043d\u043d\u044f \u0444\u043e\u0442\u043e",
           cardStyle:
-            "\u0421\u0442\u0438\u043b\u044c \u043a\u0430\u0440\u0442\u043e\u043a",
+            "\u0420\u0430\u043c\u043a\u0438 \u0440\u043e\u0437\u0434\u0456\u043b\u0456\u0432",
           heroAlignment:
-            "\u0412\u0438\u0440\u0456\u0432\u043d\u044e\u0432\u0430\u043d\u043d\u044f hero",
+            "\u0412\u0438\u0440\u0456\u0432\u043d\u044e\u0432\u0430\u043d\u043d\u044f \u0448\u0430\u043f\u043a\u0438",
           sectionOrder:
             "\u041f\u043e\u0440\u044f\u0434\u043e\u043a \u0431\u043b\u043e\u043a\u0456\u0432",
           sectionOrderHint:
             "\u041f\u0435\u0440\u0435\u0441\u0443\u0432\u0430\u0439\u0442\u0435 \u0431\u043b\u043e\u043a\u0438, \u0449\u043e\u0431 \u0432\u0430\u0436\u043b\u0438\u0432\u0435 \u0431\u0443\u043b\u043e \u0432\u0438\u0449\u0435.",
           preview:
-            "\u041f\u0440\u0435\u0432'\u044e \u0441\u0442\u0438\u043b\u044e",
+            "\u041f\u043e\u043f\u0435\u0440\u0435\u0434\u043d\u0456\u0439 \u043f\u0435\u0440\u0435\u0433\u043b\u044f\u0434",
           modes: {
             gradient: "\u0413\u0440\u0430\u0434\u0456\u0454\u043d\u0442",
             solid: "\u041a\u043e\u043b\u0456\u0440",
@@ -652,6 +653,7 @@ export default function ProfileForm({
             soft: "\u041c'\u044f\u043a\u0456",
             glass: "\u0421\u043a\u043b\u043e",
             outline: "\u041a\u043e\u043d\u0442\u0443\u0440",
+            plain: "\u0411\u0435\u0437 \u0440\u0430\u043c\u043e\u043a",
           },
           alignments: {
             left: "\u041b\u0456\u0432\u043e\u0440\u0443\u0447",
@@ -663,9 +665,9 @@ export default function ProfileForm({
             colors: "\u041a\u043e\u043b\u044c\u043e\u0440\u0438",
             typography: "\u0422\u0438\u043f\u043e\u0433\u0440\u0430\u0444\u0456\u043a\u0430",
             layout: "\u0420\u043e\u0437\u043a\u043b\u0430\u0434\u043a\u0430",
-            profileBackground: "\u0424\u043e\u043d \u043f\u0440\u043e\u0444\u0456\u043b\u044e",
-            background: "\u0411\u0430\u043d\u0435\u0440 (hero)",
-            sectionBackground: "\u0424\u043e\u043d \u0441\u0435\u043a\u0446\u0456\u0439",
+            profileBackground: "\u0424\u043e\u043d \u0441\u0442\u043e\u0440\u0456\u043d\u043a\u0438",
+            background: "\u0428\u0430\u043f\u043a\u0430",
+            sectionBackground: "\u0424\u043e\u043d \u0440\u043e\u0437\u0434\u0456\u043b\u0456\u0432",
           },
           tabs: {
             themeTitle: "\u0422\u0435\u043c\u0430 \u043f\u0440\u043e\u0444\u0456\u043b\u044e",
@@ -679,8 +681,8 @@ export default function ProfileForm({
           description:
             "Shape how your public page feels: pick colors, typography, background, and the order of sections so the profile looks like your own space.",
           accentColor: "Accent",
-          surfaceColor: "Background color",
-          panelColor: "Card color",
+          surfaceColor: "Page color",
+          panelColor: "Chips and work cards",
           textColor: "Primary text",
           mutedColor: "Secondary text",
           fontPreset: "Font",
@@ -688,14 +690,14 @@ export default function ProfileForm({
           backgroundMode: "Background mode",
           backgroundUrl: "Background URL",
           backgroundHint:
-            "Use an image URL or a direct video URL. For video backgrounds, prefer mp4 or webm files.",
-          overlay: "Overlay strength",
-          cardStyle: "Card style",
-          heroAlignment: "Hero alignment",
+            "Upload a photo (up to 15 MB) or a short video (up to 120 MB).",
+          overlay: "Photo dimming",
+          cardStyle: "Section frames",
+          heroAlignment: "Header alignment",
           sectionOrder: "Section order",
           sectionOrderHint:
             "Move sections so the most important blocks stay first.",
-          preview: "Style preview",
+          preview: "Preview",
           modes: {
             gradient: "Gradient",
             solid: "Solid color",
@@ -722,6 +724,7 @@ export default function ProfileForm({
             soft: "Soft",
             glass: "Glass",
             outline: "Outline",
+            plain: "No borders",
           },
           alignments: {
             left: "Left",
@@ -733,9 +736,9 @@ export default function ProfileForm({
             colors: "Colors",
             typography: "Typography",
             layout: "Layout",
-            profileBackground: "Profile background",
-            background: "Hero banner",
-            sectionBackground: "Sections background",
+            profileBackground: "Page background",
+            background: "Header",
+            sectionBackground: "Section background",
           },
           tabs: {
             themeTitle: "Profile theme",
@@ -917,6 +920,9 @@ export default function ProfileForm({
   const [presentation, setPresentation] = useState<ProfilePresentation>(
     profileSettings.presentation || createDefaultProfilePresentation(),
   );
+  // "Outline" and "No borders" draw no fill, so a section colour would do nothing.
+  const sectionsHaveFill =
+    presentation.cardStyle === "soft" || presentation.cardStyle === "glass";
   const [viewerPreferences, setViewerPreferences] = useState<ViewerPreferences>(
     profileSettings.viewerPreferences || createDefaultViewerPreferences(),
   );
@@ -935,6 +941,7 @@ export default function ProfileForm({
   const [workExperience, setWorkExperience] = useState<
     ProfileWorkExperienceEntry[]
   >(profile.work_experience || []);
+  const editorContentRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState<EditorSectionId>(() =>
     isEditorSectionId(initialSection) ? initialSection : "basic",
   );
@@ -1996,6 +2003,10 @@ export default function ProfileForm({
                     onClick={() => {
                       setActiveSection(id);
                       onPick?.();
+                      // The new section is usually shorter than the one left
+                      // scrolled to its end; start reading it at its top. A
+                      // frame later, once the phone menu has closed.
+                      requestAnimationFrame(() => scrollToStartOf(editorContentRef.current));
                     }}
                     aria-current={activeSection === id ? "page" : undefined}
                     className={navItemClass(activeSection === id)}
@@ -2018,7 +2029,7 @@ export default function ProfileForm({
           {renderNav()}
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-8">
+        <div ref={editorContentRef} className="flex min-w-0 flex-col gap-8">
           <button
             type="button"
             onClick={() => setNavModalOpen(true)}
@@ -2775,26 +2786,25 @@ export default function ProfileForm({
                   ...previewFontStyle,
                 }}
               >
-                <div
-                  className="mb-3 h-1.5 w-12 rounded-full"
-                  style={{ backgroundColor: presentation.accentColor }}
-                />
                 <p
-                  className="text-sm font-semibold"
+                  className="text-base font-semibold"
                   style={{ color: presentation.textColor }}
                 >
                   {customizationUi.groups.sectionBackground}
                 </p>
-                <div
-                  className="mt-3 rounded-xl p-3"
-                  style={{ backgroundColor: presentation.panelColor }}
-                >
-                  <p
-                    className="text-xs"
-                    style={{ color: presentation.mutedColor }}
-                  >
-                    {customizationUi.panelColor}
-                  </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {["Figma", "React", "3D"].map((chip) => (
+                    <span
+                      key={chip}
+                      className="rounded-full px-2.5 py-0.5 text-xs"
+                      style={{
+                        backgroundColor: presentation.panelColor,
+                        color: presentation.mutedColor,
+                      }}
+                    >
+                      {chip}
+                    </span>
+                  ))}
                 </div>
               </div>
             ))}
@@ -2831,6 +2841,7 @@ export default function ProfileForm({
             </div>
           </ControlGroup>
 
+          {sectionsHaveFill ? (
           <ControlGroup
             title={customizationUi.groups.sectionBackground}
             className="lg:col-span-2"
@@ -2899,6 +2910,13 @@ export default function ProfileForm({
               )}
             </div>
           </ControlGroup>
+          ) : (
+            <p className="text-sm app-soft lg:col-span-2">
+              {locale === "uk"
+                ? "\u0423 \u0446\u044c\u043e\u043c\u0443 \u0441\u0442\u0438\u043b\u0456 \u0440\u043e\u0437\u0434\u0456\u043b\u0438 \u043f\u0440\u043e\u0437\u043e\u0440\u0456: \u043f\u0456\u0434 \u043d\u0438\u043c\u0438 \u0432\u0438\u0434\u043d\u043e \u043a\u043e\u043b\u0456\u0440 \u0441\u0442\u043e\u0440\u0456\u043d\u043a\u0438, \u0442\u043e\u043c\u0443 \u0444\u043e\u043d \u0440\u043e\u0437\u0434\u0456\u043b\u0456\u0432 \u043d\u0435 \u043f\u043e\u0442\u0440\u0456\u0431\u0435\u043d."
+                : "In this style the sections are see-through: the page colour shows under them, so there is no section background to set."}
+            </p>
+          )}
 
           <ControlGroup
             title={customizationUi.panelColor}
@@ -2976,10 +2994,6 @@ export default function ProfileForm({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <div
-                        className="mb-4 h-1.5 w-18 rounded-full"
-                        style={{ backgroundColor: presentation.accentColor }}
-                      />
                       <p className="text-sm font-medium text-[color:var(--foreground)]">
                         {index + 1}. {card.title}
                       </p>
