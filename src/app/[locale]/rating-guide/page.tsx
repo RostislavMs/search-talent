@@ -245,7 +245,7 @@ function getCopy(locale: Locale): GuideCopy {
       ctaProjectLabel: "Опублікувати проєкт",
       ctaProjectHref: "/projects/new",
       heroIllustrationLabel:
-        "Схема: сигнали профілю сходяться в один підсумковий бал — 78 зі 100",
+        "Схема: сигнали профілю сходяться в один підсумковий рейтинг — 78 зі 100",
       whyNotLikes: {
         title: "Чому не просто лайки",
         description:
@@ -272,14 +272,14 @@ function getCopy(locale: Locale): GuideCopy {
             name: "Рейтинг профілю",
             text: "Наскільки добре спеціаліст представляє себе та свою роботу.",
             detail:
-              "Це бал людини. Він росте від якості ваших робіт і від того, як на них відповідає спільнота. Заповнені поля профілю дають цим роботам контекст, але самі по собі рейтингу не роблять.",
+              "Це рейтинг людини. Він росте від якості ваших робіт і від того, як на них відповідає спільнота. Заповнені поля профілю дають цим роботам контекст, але самі по собі рейтингу не роблять.",
             Icon: ChecklistIcon,
           },
           {
             name: "Рейтинг проєкту",
             text: "Наскільки якісно представлений конкретний проєкт.",
             detail:
-              "Це бал однієї роботи: опис, медіа, стек, голоси саме за неї. Кожен проєкт має власний бал — і найсильніші з них підтягують рейтинг профілю.",
+              "Це рейтинг однієї роботи: опис, медіа, стек, голоси саме за неї. Кожен проєкт має власний рейтинг — і найсильніші з них підтягують рейтинг профілю.",
             Icon: DocumentIcon,
           },
         ],
@@ -287,7 +287,7 @@ function getCopy(locale: Locale): GuideCopy {
       profile: {
         title: "Рейтинг профілю",
         description:
-          "Наскільки добре спеціаліст представляє себе та свою роботу. Це не нагорода за кількість заповнених полів: три чверті балу дають самі роботи та реакція на них, і лише чверть — заповненість профілю.",
+          "Наскільки добре спеціаліст представляє себе та свою роботу. Це не нагорода за кількість заповнених полів: три чверті рейтингу дають самі роботи та реакція на них, і лише чверть — заповненість профілю.",
         factors: [
           {
             weight: "36%",
@@ -422,7 +422,7 @@ function getCopy(locale: Locale): GuideCopy {
       badges: {
         title: "Бонус від відзнак",
         description:
-          "Відзнаки не випадкові: у кожної чіткий критерій, і даються вони автоматично, щойно ви його виконали. Разом вони дають щонайбільше +5 балів, тож гнатися за ними немає сенсу.",
+          "Відзнаки не випадкові: у кожної чіткий критерій, і даються вони автоматично, щойно ви його виконали. Разом вони дають щонайбільше +5 до рейтингу, тож гнатися за ними немає сенсу.",
         bullets: [
           "За творчість — перший опублікований проєкт, статті, регулярні публікації.",
           "За участь — коментарі, реакції та підписники, які у вас з'явилися.",
@@ -468,7 +468,7 @@ function getCopy(locale: Locale): GuideCopy {
       outro: {
         title: "Найкоротший шлях до високого рейтингу",
         description:
-          "Опублікуйте 5-10 проєктів із медіа, описом і реальною роллю — це найбільша частина балу. Заповніть профіль, щоб цим роботам був контекст. Далі просто будьте в спільноті: підписуйтесь, коментуйте чесно. Відзнаки з'являться самі, щойно ви виконаєте їхні критерії.",
+          "Опублікуйте 5-10 проєктів із медіа, описом і реальною роллю — це найбільша частина рейтингу. Заповніть профіль, щоб цим роботам був контекст. Далі просто будьте в спільноті: підписуйтесь, коментуйте чесно. Відзнаки з'являться самі, щойно ви виконаєте їхні критерії.",
       },
     };
   }
@@ -483,7 +483,7 @@ function getCopy(locale: Locale): GuideCopy {
     ctaProjectLabel: "Publish a project",
     ctaProjectHref: "/projects/new",
     heroIllustrationLabel:
-      "Diagram: profile signals combining into a single final score of 78 out of 100",
+      "Diagram: profile signals combining into a single final rating of 78 out of 100",
     whyNotLikes: {
       title: "Why it's not just likes",
       description:
@@ -510,14 +510,14 @@ function getCopy(locale: Locale): GuideCopy {
           name: "Profile rating",
           text: "How well a specialist presents themselves and their work.",
           detail:
-            "This is a person's score. It grows from the quality of your work and from how the community answers it. Filled-in profile fields give that work context, but on their own they do not make a rating.",
+            "This is a person's rating. It grows from the quality of your work and from how the community answers it. Filled-in profile fields give that work context, but on their own they do not make a rating.",
           Icon: ChecklistIcon,
         },
         {
           name: "Project rating",
           text: "How well one specific project is presented.",
           detail:
-            "This is a single piece of work's score: its description, media, stack, and the votes cast on it. Every project carries its own — and the strongest ones pull the profile rating up with them.",
+            "This is a single piece of work's rating: its description, media, stack, and the votes cast on it. Every project carries its own — and the strongest ones pull the profile rating up with them.",
           Icon: DocumentIcon,
         },
       ],
@@ -525,7 +525,7 @@ function getCopy(locale: Locale): GuideCopy {
     profile: {
       title: "Profile rating",
       description:
-        "How well a specialist presents themselves and their work. It is not a reward for filling in fields: three quarters of the score come from the work itself and the response to it, and only a quarter from profile completeness.",
+        "How well a specialist presents themselves and their work. It is not a reward for filling in fields: three quarters of the rating come from the work itself and the response to it, and only a quarter from profile completeness.",
       factors: [
         {
           weight: "36%",
@@ -657,7 +657,7 @@ function getCopy(locale: Locale): GuideCopy {
     badges: {
       title: "Badge bonus",
       description:
-        "Badges are not arbitrary: each has a clear criterion and is awarded automatically the moment you meet it. Together they add at most +5 points, so farming them isn't worth it.",
+        "Badges are not arbitrary: each has a clear criterion and is awarded automatically the moment you meet it. Together they add at most +5 to your rating, so farming them isn't worth it.",
       bullets: [
         "For creating — your first published project, articles, publishing regularly.",
         "For taking part — the comments, reactions, and followers you've gathered.",
@@ -672,7 +672,7 @@ function getCopy(locale: Locale): GuideCopy {
     boards: {
       title: "Two boards",
       description:
-        "All-time keeps the history, the last-30-days board gives newcomers a shot. A low all-time score doesn't lock you out of the monthly top.",
+        "All-time keeps the history, the last-30-days board gives newcomers a shot. A low all-time rating doesn't lock you out of the monthly top.",
       items: [
         {
           name: "All-time",
@@ -703,7 +703,7 @@ function getCopy(locale: Locale): GuideCopy {
     outro: {
       title: "The shortest path to a high rating",
       description:
-        "Publish 5-10 projects with media, a description, and a real role — that is the largest share of the score. Fill in the profile so that work has context. After that, simply be in the community: follow people, comment honestly. Badges show up on their own once you meet their criteria.",
+        "Publish 5-10 projects with media, a description, and a real role — that is the largest share of the rating. Fill in the profile so that work has context. After that, simply be in the community: follow people, comment honestly. Badges show up on their own once you meet their criteria.",
     },
   };
 }

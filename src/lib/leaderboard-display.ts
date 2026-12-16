@@ -2,7 +2,9 @@ import {
   LEADERBOARD_DISPLAY_SIZE,
   TOP_CREATOR_MIN_COMPLETENESS_PERCENT,
   TOP_CREATOR_MIN_PUBLISHED_PROJECTS,
+  TOP_CREATORS_MIN_BOARD_SIZE,
   TOP_PROJECTS_MAX_PER_OWNER,
+  TOP_PROJECTS_MIN_BOARD_SIZE,
 } from "@/lib/constants/visibility";
 
 /**
@@ -41,13 +43,12 @@ export function selectTopCreators<T extends EligibleCreator>(
 }
 
 /**
- * Ranked projects, capped per author first so the top of the board shows
- * different people (blocklisted ones are taken out before the ranking is
- * stored: blocklisted_project_ids in loadLeaderboardData). When there are too few authors to fill
- * the board that way, the free places go to their next-best projects in rank
- * order: a full list of two authors reads better than "top 10" with four rows.
- * Projects without an owner username are capped on their own id, so a missing
- * profile never lets many anonymous rows through as one "author".
+ * Ranked projects, capped per author so the board shows different people
+ * (blocklisted ones are taken out before the ranking is stored:
+ * blocklisted_project_ids in loadLeaderboardData). The cap is strict: with
+ * few authors the board is short rather than one author's work ten times
+ * over. Projects without an owner username are capped on their own id, so a
+ * missing profile never lets many anonymous rows through as one "author".
  */
 export function selectTopProjects<T extends DisplayProject>(
   ranked: readonly T[],
@@ -56,28 +57,34 @@ export function selectTopProjects<T extends DisplayProject>(
 ): T[] {
   const perOwner = new Map<string, number>();
   const selected: T[] = [];
-  const overflow: T[] = [];
 
   for (const project of ranked) {
     if (selected.length >= size) break;
 
     const ownerKey = project.ownerUsername ?? `project:${project.id}`;
     const taken = perOwner.get(ownerKey) ?? 0;
-    if (taken >= maxPerOwner) {
-      overflow.push(project);
-      continue;
-    }
+    if (taken >= maxPerOwner) continue;
 
     perOwner.set(ownerKey, taken + 1);
     selected.push(project);
   }
 
-  for (const project of overflow) {
-    if (selected.length >= size) break;
-    selected.push(project);
-  }
-
   return selected;
+}
+
+/**
+ * Whether the home page has a ranking worth showing: enough creators and
+ * enough projects from different authors. Below that the home shows recent
+ * work instead, and the boards come back on their own as people join.
+ */
+export function isRankingReady(board: {
+  creators: number;
+  projects: number;
+}): boolean {
+  return (
+    board.creators >= TOP_CREATORS_MIN_BOARD_SIZE &&
+    board.projects >= TOP_PROJECTS_MIN_BOARD_SIZE
+  );
 }
 
 /**

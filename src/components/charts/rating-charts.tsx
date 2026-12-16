@@ -70,7 +70,7 @@ const COPY: Record<Locale, Copy> = {
       freshness: "Свіжість",
     },
     saturationTitle: "Криві насичення",
-    saturationNote: `Внесок кількості проєктів у бал. На ${SATURATION.projects} проєктах ви вже забираєте половину цього фактора, після ~20 крива майже пласка.`,
+    saturationNote: `Внесок кількості проєктів у рейтинг. На ${SATURATION.projects} проєктах ви вже забираєте половину цього фактора, після ~20 крива майже пласка.`,
     saturationDescription: `Крива внеску проєктів: різко зростає до ${SATURATION.projects} проєктів, де досягає 50%, далі виположується і майже не росте після 20.`,
     saturationX: (count) => (count === 0 ? "0" : `${count} проєктів`),
     decayTitle: "Згасання у часі",

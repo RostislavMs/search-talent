@@ -6,6 +6,7 @@ import { getCreatorRatings, getProjectRatings } from "@/lib/db/leaderboards";
 import type { ProjectKind } from "@/lib/projects";
 import { loadAcceptedCoAuthorsMap } from "@/lib/db/co-authors";
 import { loadDemoUserIds } from "@/lib/db/demo-profiles";
+import { loadListedUserIds } from "@/lib/db/listed-profiles";
 import { createPublicReadOnlyClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/supabase/current-user";
@@ -255,7 +256,7 @@ export async function searchDiscovery(
   // min/max is on the composite rating and is applied in JS below. Both entities
   // are always queried so the inactive tab's `totals` count stays accurate; the
   // response zeroes the array the active scope does not need.
-  const [projectsResponse, profilesResponse, creatorRatings, projectRatings, demoUserIds] = await Promise.all([
+  const [projectsResponse, profilesResponse, creatorRatings, projectRatings, demoUserIds, listedUserIds] = await Promise.all([
     supabase
       .rpc("search_projects", {
         p_q: q || null,
@@ -299,10 +300,15 @@ export async function searchDiscovery(
     getCreatorRatings(),
     getProjectRatings(),
     loadDemoUserIds(supabase),
+    loadListedUserIds(supabase),
   ]);
 
   const rawProjects = (projectsResponse.data || []) as ProjectRow[];
-  const rawProfiles = (profilesResponse.data || []) as ProfileRow[];
+  // People are listed only once they have published work (the listing bar);
+  // an empty profile is still reachable by its link.
+  const rawProfiles = ((profilesResponse.data || []) as ProfileRow[]).filter(
+    (profile) => !listedUserIds || listedUserIds.has(profile.user_id),
+  );
   const projectOwnerIds = [...new Set(rawProjects.map((project) => project.owner_id))];
   const profileIds = rawProfiles.map((profile) => profile.id);
   const projectIds = rawProjects.map((project) => project.id);

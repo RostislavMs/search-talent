@@ -44,6 +44,7 @@ import { getProfileVoteSummary } from "@/lib/db/profile-votes";
 import { getProjectVoteSummary } from "@/lib/db/project-votes";
 import { getCreatorRatings, getProjectRatings } from "@/lib/db/leaderboards";
 import { isDemoUser } from "@/lib/db/demo-profiles";
+import { loadListedUserIds } from "@/lib/db/listed-profiles";
 import {
   applyViewerCustomizationPreference,
   normalizeProfileSettings,
@@ -1862,6 +1863,7 @@ export type RelatedCreatorItem = {
 
 type RelatedCreatorRow = {
   id: string;
+  user_id: string;
   username: string | null;
   name: string | null;
   headline: string | null;
@@ -1987,14 +1989,18 @@ async function computeRelatedCreators(
     return [];
   }
 
-  // 3. Hydrate candidate profiles (public only).
-  const { data: profileRows, error: profilesError } = await supabase
-    .from("profiles")
-    .select(
-      "id, username, name, headline, avatar_url, city, country_id, category_id, created_at, moderation_status, open_to",
-    )
-    .in("id", Array.from(candidateIds))
-    .not("username", "is", null);
+  // 3. Hydrate candidate profiles (public only), and who clears the listing
+  //    bar: an empty profile is never suggested as "similar".
+  const [{ data: profileRows, error: profilesError }, listedUserIds] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "id, user_id, username, name, headline, avatar_url, city, country_id, category_id, created_at, moderation_status, open_to",
+      )
+      .in("id", Array.from(candidateIds))
+      .not("username", "is", null),
+    loadListedUserIds(supabase),
+  ]);
 
   if (profilesError) {
     throw new Error(profilesError.message);
@@ -2004,7 +2010,8 @@ async function computeRelatedCreators(
     (row) =>
       row.id !== profileId &&
       row.username !== null &&
-      isPublicModerationStatus(row.moderation_status),
+      isPublicModerationStatus(row.moderation_status) &&
+      (!listedUserIds || listedUserIds.has(row.user_id)),
   );
 
   if (candidates.length === 0) {

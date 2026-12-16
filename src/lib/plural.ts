@@ -9,7 +9,7 @@ export function formatCount(count: number, forms: CountForms, locale: string): s
   return template.replace("{count}", new Intl.NumberFormat(locale === "uk" ? "uk-UA" : "en-US").format(count));
 }
 
-/** "31 бал", "34 бали", "25 балів" / "1 point", "34 points". */
+/** "Рейтинг 31" / "Rating 31": one word for the score everywhere. */
 export function formatScore(
   score: number,
   common: { scoreCount: CountForms; pluralLocale: string },

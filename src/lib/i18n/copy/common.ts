@@ -9,10 +9,10 @@ export const commonCopy = {
     fresh: "Fresh",
     pluralLocale: "en",
     scoreCount: {
-      one: "{count} point",
-      few: "{count} points",
-      many: "{count} points",
-      other: "{count} points",
+      one: "Rating {count}",
+      few: "Rating {count}",
+      many: "Rating {count}",
+      other: "Rating {count}",
     },
     projectCount: {
       one: "{count} project",
@@ -49,10 +49,10 @@ export const commonCopy = {
     fresh: "Новий",
     pluralLocale: "uk",
     scoreCount: {
-      one: "{count} бал",
-      few: "{count} бали",
-      many: "{count} балів",
-      other: "{count} бала",
+      one: "Рейтинг {count}",
+      few: "Рейтинг {count}",
+      many: "Рейтинг {count}",
+      other: "Рейтинг {count}",
     },
     projectCount: {
       one: "{count} проєкт",

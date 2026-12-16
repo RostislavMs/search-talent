@@ -5,6 +5,7 @@ import {
   xDefaultLocale,
   type Locale,
 } from "@/lib/i18n/config";
+import { isProfileListed } from "@/lib/constants/visibility";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { toPlainText } from "@/lib/plain-text";
 
@@ -1277,14 +1278,11 @@ export function isProjectIndexable(project: ProjectIndexFields): boolean {
 }
 
 /**
- * A profile is too thin to index — and so must stay out of the sitemap — when
- * it has no visible projects and no bio.
+ * A profile is indexed (and in the sitemap) on the same bar as every other
+ * list: enough published work. A bio alone is a page with nothing to show.
  */
-export function isProfileIndexable(args: {
-  projectCount: number;
-  bio?: string | null;
-}): boolean {
-  return args.projectCount > 0 || Boolean(args.bio?.trim());
+export function isProfileIndexable(args: { projectCount: number }): boolean {
+  return isProfileListed(args.projectCount);
 }
 
 /**

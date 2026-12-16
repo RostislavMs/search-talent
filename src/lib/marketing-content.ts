@@ -9,25 +9,43 @@ export type MarketingFaqItem = {
 const marketingContent = {
   en: {
     home: {
-      featuresTitle: "What you get",
+      featuresTitle: "Why SearchTalent",
+      // Four claims, each with something to check it against right under it.
       features: [
         {
           title: "Your own style",
-          description: "Colours, fonts, background and section order: the page looks the way you want.",
+          description: "Colours, fonts, background, the order and size of every block. No two pages here look alike.",
+          linksLabel: "See examples:",
+          links: [
+            { label: "UI/UX", href: "/u/demo-uiux" },
+            { label: "3D", href: "/u/demo-3d" },
+            { label: "Photo", href: "/u/demo-photo" },
+          ],
+          showAddress: false,
         },
         {
-          title: "A score with tips",
-          description: "See your portfolio's score and what to add to make it stronger.",
+          title: "Teamwork in one place",
+          description: "Add your co-authors and a shared project shows up in each of your portfolios. Code, design, video and 3D side by side.",
+          linksLabel: "",
+          links: [{ label: "Browse projects", href: "/projects" }],
+          showAddress: false,
         },
         {
-          title: "A place in the ranking",
-          description: "Strong work rises to the top, where more people see it.",
+          title: "An honest rating",
+          description: "It grows from your work and the community's response, and cannot be bought. Tips show what to add to climb.",
+          linksLabel: "",
+          links: [{ label: "How the rating works", href: "/rating-guide" }],
+          showAddress: false,
         },
         {
-          title: "One link to share",
-          description: "Put it in your CV or on LinkedIn, or download your portfolio as a PDF.",
+          title: "Work, not a CV",
+          description: "One link for your CV and LinkedIn, a PDF with a QR code, and a “Contact” button when you are open to offers.",
+          linksLabel: "",
+          links: [],
+          showAddress: true,
         },
       ],
+      featureAddress: "searchtalent.dev/u/your-name",
       browseByRoleTitle: "Browse by role",
       browseByRoleDescription:
         "Start with the role you need and jump straight into public portfolios with live project context.",
@@ -35,37 +53,14 @@ const marketingContent = {
       featuredTalentsDescription:
         "A curated set of standout profiles with real work, clear positioning, and public portfolios.",
       latestArticlesTitle: "Latest articles",
-      howItWorksTitle: "How it works",
-      talentTrackTitle: "If you're a specialist",
-      explorerTrackTitle: "If you're looking for one",
-      talentSteps: [
-        {
-          title: "Create a profile",
-          description: "Add your name, field and skills. It takes a few minutes.",
-        },
-        {
-          title: "Add your work",
-          description: "Import code from GitHub or GitLab, or upload images and videos.",
-        },
-        {
-          title: "Style it and share",
-          description: "Pick colours and a font, check your score and tips, and put the link in your CV.",
-        },
+      startTitle: "Getting started",
+      startSteps: [
+        "Create a profile",
+        "Add your work",
+        "Style it and share the link",
       ],
-      explorerSteps: [
-        {
-          title: "Pick a field",
-          description: "Development, design, video, 3D and more.",
-        },
-        {
-          title: "Look at the work",
-          description: "Projects with a description and a result show how someone works.",
-        },
-        {
-          title: "Get in touch",
-          description: "If someone is open to freelance, a job or collaboration, press “Contact” on their page.",
-        },
-      ],
+      seekerLine: "Looking for someone? Browse the work and press “Contact” on the author's page.",
+      seekerCta: "Browse specialists",
       faqTitle: "FAQ",
       faq: [
         {
@@ -193,25 +188,43 @@ const marketingContent = {
   },
   uk: {
     home: {
-      featuresTitle: "Що ви отримуєте",
+      featuresTitle: "Чому SearchTalent",
+      // Чотири тези, і під кожною — де її перевірити.
       features: [
         {
           title: "Свій стиль",
-          description: "Кольори, шрифти, фон і порядок блоків: сторінка виглядає так, як хочете ви.",
+          description: "Кольори, шрифти, фон, порядок і розмір кожного блоку. Двох однакових сторінок тут немає.",
+          linksLabel: "Приклади:",
+          links: [
+            { label: "UI/UX", href: "/u/demo-uiux" },
+            { label: "3D", href: "/u/demo-3d" },
+            { label: "Фото", href: "/u/demo-photo" },
+          ],
+          showAddress: false,
         },
         {
-          title: "Оцінка і поради",
-          description: "Бачите бал свого портфоліо і що додати, щоб воно стало сильнішим.",
+          title: "Командна робота",
+          description: "Додайте співавторів, і спільний проєкт з'явиться в портфоліо кожного. Код, дизайн, відео й 3D — усе в одному місці.",
+          linksLabel: "",
+          links: [{ label: "Дивитися проєкти", href: "/projects" }],
+          showAddress: false,
         },
         {
-          title: "Місце в рейтингу",
-          description: "Сильні роботи піднімаються в топ, і їх бачить більше людей.",
+          title: "Чесний рейтинг",
+          description: "Росте від ваших робіт і відгуків спільноти, купити його не можна. Поради підкажуть, що додати, щоб піднятися.",
+          linksLabel: "",
+          links: [{ label: "Як працює рейтинг", href: "/rating-guide" }],
+          showAddress: false,
         },
         {
-          title: "Одне посилання",
-          description: "Додайте його в резюме чи LinkedIn або завантажте портфоліо в PDF.",
+          title: "Роботи замість резюме",
+          description: "Одне посилання для резюме й LinkedIn, PDF із QR-кодом і кнопка «Зв'язатися», коли ви відкриті до пропозицій.",
+          linksLabel: "",
+          links: [],
+          showAddress: true,
         },
       ],
+      featureAddress: "searchtalent.dev/u/ваш-нік",
       browseByRoleTitle: "Перегляд за ролями",
       browseByRoleDescription:
         "Почніть з потрібної ролі та одразу переходьте до публічних портфоліо з реальними проєктами.",
@@ -219,37 +232,14 @@ const marketingContent = {
       featuredTalentsDescription:
         "Добірка сильних профілів з реальними роботами, чітким позиціонуванням і публічними кейсами.",
       latestArticlesTitle: "Останні статті",
-      howItWorksTitle: "Як це працює",
-      talentTrackTitle: "Якщо ви фахівець",
-      explorerTrackTitle: "Якщо ви шукаєте фахівця",
-      talentSteps: [
-        {
-          title: "Створіть профіль",
-          description: "Вкажіть ім'я, напрям і навички. Це займе кілька хвилин.",
-        },
-        {
-          title: "Додайте роботи",
-          description: "Імпортуйте код із GitHub чи GitLab або завантажте зображення й відео.",
-        },
-        {
-          title: "Оформіть і поділіться",
-          description: "Оберіть кольори й шрифт, подивіться оцінку з порадами і додайте посилання в резюме.",
-        },
+      startTitle: "Як почати",
+      startSteps: [
+        "Створіть профіль",
+        "Додайте роботи",
+        "Оформіть сторінку й поділіться посиланням",
       ],
-      explorerSteps: [
-        {
-          title: "Оберіть напрям",
-          description: "Розробка, дизайн, відео, 3D та інші.",
-        },
-        {
-          title: "Дивіться роботи",
-          description: "Проєкти з описом і результатом показують, як людина працює.",
-        },
-        {
-          title: "Напишіть автору",
-          description: "Якщо людина відкрита до фрилансу, роботи чи співпраці, натисніть «Зв'язатися» на її сторінці.",
-        },
-      ],
+      seekerLine: "Шукаєте фахівця? Дивіться роботи й натисніть «Зв'язатися» на сторінці автора.",
+      seekerCta: "Дивитися фахівців",
       faqTitle: "Питання й відповіді",
       faq: [
         {

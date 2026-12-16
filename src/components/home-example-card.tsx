@@ -4,6 +4,7 @@ import LocalizedLink from "@/components/ui/localized-link";
 import OptimizedImage from "@/components/ui/optimized-image";
 import type { HeroExamplePortfolio } from "@/lib/home-example";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { formatScore } from "@/lib/plural";
 import { withAlpha } from "@/lib/profile-presentation";
 import { getProjectKindLabel, isPublicProjectKind } from "@/lib/projects";
 import { getSiteUrl } from "@/lib/seo";
@@ -130,7 +131,7 @@ export default function HomeExampleCard({
                 className="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                 style={{ backgroundColor: withAlpha(theme.accent, 0.35), color: theme.text }}
               >
-                {example.rating} {dictionary.home.leaderboardScore}
+                {formatScore(example.rating, dictionary.common)}
               </span>
             </div>
             {example.headline ? (

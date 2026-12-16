@@ -8,6 +8,19 @@
  * what is advertised. Raising or lowering a threshold is the whole change.
  */
 
+// ---- listed profiles ------------------------------------------------------
+
+/**
+ * A profile appears in lists (the catalog, facet pages, "similar specialists",
+ * the sitemap) only with at least this many published projects: a portfolio
+ * site with no work in it is an empty card. Its page stays open by its link.
+ */
+export const LISTED_PROFILE_MIN_PROJECTS = 1;
+
+export function isProfileListed(publishedProjectCount: number): boolean {
+  return publishedProjectCount >= LISTED_PROFILE_MIN_PROJECTS;
+}
+
 // ---- home leaderboards ------------------------------------------------------
 
 /** How many rows each home leaderboard shows. */
@@ -27,6 +40,12 @@ export const TOP_CREATORS_MIN_BOARD_SIZE = 5;
 
 /** Keeps one prolific author from filling the whole "Top 10 projects". */
 export const TOP_PROJECTS_MAX_PER_OWNER = 2;
+
+/**
+ * Fewer projects than this on the board (after the per-author cap) and the
+ * home page shows recent work instead of a ranking.
+ */
+export const TOP_PROJECTS_MIN_BOARD_SIZE = 5;
 
 // ---- navigation sections ----------------------------------------------------
 
