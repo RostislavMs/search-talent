@@ -242,6 +242,7 @@ export default function PublicProfileShowcase({
     hourlyRate,
     voteSummary,
     profileRating,
+    isDemo,
     isAuthenticated,
     isOwner,
     isBookmarked,
@@ -256,7 +257,8 @@ export default function PublicProfileShowcase({
   // lands on the page in their own language.
   const portfolioUrl = profile.username ? `${siteBase}/u/${profile.username}` : null;
   const hasPrivateContact = contact.hasEmail || contact.hasPhone;
-  const openToList = formatOpenToList(profile.open_to, dictionary.openTo.phrases);
+  // A demo profile is nobody to hire: no "open to" promise.
+  const openToList = isDemo ? null : formatOpenToList(profile.open_to, dictionary.openTo.phrases);
   const openToLine = openToList ? dictionary.openTo.badge.replace("{list}", openToList) : null;
   const hourlyRateLine = hourlyRate
     ? formatHourlyRate(hourlyRate, dictionary.openTo.hourlyRateValue, locale)
@@ -301,6 +303,7 @@ export default function PublicProfileShowcase({
   // not writing on the site: the button stays while a message can go.
   const canContact =
     !isOwner &&
+    !isDemo &&
     ((profile.visibility.links &&
       Boolean(hasPrivateContact || profile.telegram_username || profile.linkedin || profile.website)) ||
       messagingIsOffered(messaging));
@@ -516,6 +519,18 @@ export default function PublicProfileShowcase({
 
                 <div className={`mt-3 flex flex-wrap items-center gap-2 sm:mt-4 ${presentation.heroAlignment === "center" ? "justify-center" : ""}`}>
                   <p className="text-sm app-muted">@{profile.username}</p>
+                  {isDemo && (
+                    <span
+                      className="rounded-full border px-2.5 py-0.5 text-xs font-semibold sm:text-sm"
+                      // Same colour rule as the badge shelf below.
+                      style={{
+                        color: followSiteTheme ? "var(--brand)" : "var(--brand-ink)",
+                        borderColor: followSiteTheme ? "var(--brand)" : "var(--brand-ink)",
+                      }}
+                    >
+                      {dictionary.creatorProfile.demoChip}
+                    </span>
+                  )}
                   <VerifiedBadge verified={profile.email_verified} />
                   {ratingChip && (
                     <LocalizedLink
@@ -529,6 +544,14 @@ export default function PublicProfileShowcase({
                   )}
                 </div>
                 {profile.headline && <p className="mt-3 text-sm leading-6 app-muted sm:leading-7">{profile.headline}</p>}
+                {isDemo && (
+                  <p className={`mt-3 text-sm leading-6 app-muted ${presentation.heroAlignment === "center" ? "text-center" : ""}`}>
+                    {dictionary.creatorProfile.demoNote}{" "}
+                    <LocalizedLink href="/signup" className="font-semibold text-[color:var(--foreground)] underline underline-offset-4">
+                      {dictionary.creatorProfile.demoCta}
+                    </LocalizedLink>
+                  </p>
+                )}
                 <div className={`mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4 ${presentation.heroAlignment === "center" ? "justify-center" : ""}`}>
                   {(profile.city || profile.countryName) && <span className="rounded-full app-panel px-2.5 py-0.5 text-xs app-muted sm:text-sm">{[profile.city, profile.countryName].filter(Boolean).join(", ")}</span>}
                   {experienceChip && <span className="rounded-full app-panel px-2.5 py-0.5 text-xs app-muted sm:text-sm">{experienceChip}</span>}
@@ -588,7 +611,7 @@ export default function PublicProfileShowcase({
                       messaging={messaging}
                     />
                   )}
-                  {!isOwner && (
+                  {!isOwner && !isDemo && (
                     <FollowButton followingUserId={profile.user_id} initialFollowing={isFollowing} isAuthenticated={isAuthenticated} />
                   )}
                   {!isOwner && (

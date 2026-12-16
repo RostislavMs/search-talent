@@ -78,6 +78,7 @@ type SearchUser = {
   categoryName: string | null;
   technologies: Array<{ id: number; name: string }>;
   open_to: string[] | null;
+  isDemo?: boolean;
 };
 
 type SearchResponse = {
@@ -1611,6 +1612,7 @@ export default function DiscoveryPage({
                       city: creator.city,
                       technologies: creator.technologies,
                       openTo: creator.open_to,
+                      isDemo: creator.isDemo,
                     }}
                   />
                 ))}

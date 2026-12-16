@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCreatorRatings, getProjectRatings } from "@/lib/db/leaderboards";
 import type { ProjectKind } from "@/lib/projects";
 import { loadAcceptedCoAuthorsMap } from "@/lib/db/co-authors";
+import { loadDemoUserIds } from "@/lib/db/demo-profiles";
 import { createPublicReadOnlyClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/supabase/current-user";
@@ -254,7 +255,7 @@ export async function searchDiscovery(
   // min/max is on the composite rating and is applied in JS below. Both entities
   // are always queried so the inactive tab's `totals` count stays accurate; the
   // response zeroes the array the active scope does not need.
-  const [projectsResponse, profilesResponse, creatorRatings, projectRatings] = await Promise.all([
+  const [projectsResponse, profilesResponse, creatorRatings, projectRatings, demoUserIds] = await Promise.all([
     supabase
       .rpc("search_projects", {
         p_q: q || null,
@@ -297,6 +298,7 @@ export async function searchDiscovery(
     // and we no longer refetch every candidate's votes to recompute it here.
     getCreatorRatings(),
     getProjectRatings(),
+    loadDemoUserIds(supabase),
   ]);
 
   const rawProjects = (projectsResponse.data || []) as ProjectRow[];
@@ -597,10 +599,14 @@ export async function searchDiscovery(
         quality,
       });
 
+      const isDemo = demoUserIds.has(profile.user_id);
+
       return {
         ...profile,
         username: profile.username || "",
-        score: rating,
+        // A demo profile carries no rating: it is a sample, not a competitor.
+        score: isDemo ? null : rating,
+        isDemo,
         technologies,
         countryName,
         categoryName,
@@ -655,11 +661,17 @@ export async function searchDiscovery(
   // `totals` above holds the full filtered counts; here we return just the
   // requested page so the client can render numbered pagination.
   const offset = pageOffset(page, perPage);
+  // Real people first, whatever the sort: demo profiles and their projects
+  // fill in after them.
+  const byProject = projectComparator(activeSort);
+  const byProfile = profileComparator(activeSort);
+  const isDemoOwned = (project: { owner_id: string }) =>
+    Number(demoUserIds.has(project.owner_id));
   projects = projects
-    .sort(projectComparator(activeSort))
+    .sort((a, b) => isDemoOwned(a) - isDemoOwned(b) || byProject(a, b))
     .slice(offset, offset + perPage);
   users = users
-    .sort(profileComparator(activeSort))
+    .sort((a, b) => Number(a.isDemo) - Number(b.isDemo) || byProfile(a, b))
     .slice(offset, offset + perPage);
 
   return {

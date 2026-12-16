@@ -70,8 +70,11 @@ export async function generateMetadata({
     : null;
   // Thin-content (noindex) decision via the shared seo helper so this page and
   // the sitemap stay in lockstep on which profiles are indexable.
+  // Demo profiles are samples, never offered to search engines.
   const isThin =
-    !data || !isProfileIndexable({ projectCount, bio: data.profile.bio });
+    !data ||
+    data.isDemo ||
+    !isProfileIndexable({ projectCount, bio: data.profile.bio });
 
   return buildProfilePageMetadata({
     locale,
@@ -113,9 +116,10 @@ export default async function PublicProfilePage({
 
   // Writing on the site from «Зв'язатися»: a guest is asked to sign in; a
   // signed-in visitor gets the database's answer (may write, already talking,
-  // or why not). Nothing for the owner or in "view as visitor".
+  // or why not). Nothing for the owner, in "view as visitor", or on a demo
+  // profile (nobody is there to answer).
   let messaging: ProfileMessaging | null = null;
-  if (!visitorView && !data.isOwner && data.profile.user_id) {
+  if (!visitorView && !data.isOwner && !data.isDemo && data.profile.user_id) {
     if (!viewer.user) {
       messaging = { recipientUserId: data.profile.user_id, status: "signin", conversationId: null };
     } else {

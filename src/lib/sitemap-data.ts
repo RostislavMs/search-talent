@@ -11,6 +11,7 @@ import {
 } from "@/lib/articles";
 import { buildCompanyPath } from "@/lib/companies";
 import { getSectionVisibility } from "@/lib/db/section-visibility";
+import { loadDemoUserIds } from "@/lib/db/demo-profiles";
 import { isPublicProjectKind, normalizeProjectKind } from "@/lib/projects";
 import { JOBS_PATH, buildVacancyPath } from "@/lib/vacancies";
 import { createLocalePath, locales, type Locale } from "@/lib/i18n/config";
@@ -265,8 +266,11 @@ export async function getSitemapEntries(id: SitemapId): Promise<SitemapEntry[]> 
     const ownersWithProjects = new Set(
       (projectOwners || []).map((row) => row.owner_id),
     );
+    // Demo profiles are noindex, so they stay out of the sitemap too.
+    const demoUserIds = await loadDemoUserIds(supabase);
 
     return (data || [])
+      .filter((profile) => !demoUserIds.has(profile.user_id))
       .filter((profile) =>
         isProfileIndexable({
           projectCount: ownersWithProjects.has(profile.user_id) ? 1 : 0,
@@ -286,7 +290,7 @@ export async function getSitemapEntries(id: SitemapId): Promise<SitemapEntry[]> 
     const { data } = await supabase
       .from("projects")
       .select(
-        "slug, updated_at, description, problem, solution, results, github_contribution, github_motivation, github_tech_decisions, github_learnings, github_showcase_notes, github_production_usage",
+        "owner_id, slug, updated_at, description, problem, solution, results, github_contribution, github_motivation, github_tech_decisions, github_learnings, github_showcase_notes, github_production_usage",
       )
       .eq("moderation_status", "approved")
       .eq("status", "published")
@@ -296,8 +300,11 @@ export async function getSitemapEntries(id: SitemapId): Promise<SitemapEntry[]> 
 
     // A project page is noindex when its combined narrative is under the word
     // threshold — keep those thin projects out of the sitemap (same rule as the
-    // page metadata, via the shared predicate).
+    // page metadata, via the shared predicate). Demo profiles' projects are
+    // noindex as well.
+    const demoUserIds = await loadDemoUserIds(supabase);
     return (data || [])
+      .filter((project) => !demoUserIds.has(project.owner_id))
       .filter((project) => isProjectIndexable(project))
       .flatMap((project) =>
         buildEntries(baseUrl, `/projects/${project.slug}`, {
