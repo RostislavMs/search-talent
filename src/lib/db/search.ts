@@ -500,7 +500,8 @@ export async function searchDiscovery(
       return {
         ...project,
         slug: project.slug || "",
-        score: rating,
+        // A demo profile's sample work carries no rating.
+        score: demoUserIds.has(project.owner_id) ? null : rating,
         ownerName: owner?.name ?? null,
         ownerUsername: owner?.username ?? null,
         coAuthorNames: [] as string[],
