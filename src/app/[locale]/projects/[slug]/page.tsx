@@ -233,6 +233,7 @@ export default async function PublicProjectPage({
     voteSummary,
     rating,
     viewsCount,
+    ownerIsDemo,
     isAuthenticated,
     isOwner,
     isBookmarked,
@@ -509,9 +510,16 @@ export default async function PublicProjectPage({
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-6">
-              <span className="inline-flex items-center font-display rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-on-soft">
-                {formatScore(rating ?? voteSummary.score, dictionary.common)}
-              </span>
+              {ownerIsDemo ? (
+                // A demo profile's sample work carries no rating.
+                <span className="inline-flex items-center rounded-full border app-border px-3 py-1 text-sm font-semibold app-muted">
+                  {dictionary.common.demo}
+                </span>
+              ) : (
+                <span className="inline-flex items-center font-display rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-on-soft">
+                  {formatScore(rating ?? voteSummary.score, dictionary.common)}
+                </span>
+              )}
               <BookmarkButton
                 targetType="project"
                 targetId={project.id}

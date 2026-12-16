@@ -486,7 +486,7 @@ async function loadPublicProjectPageData(
       normalizeProjectMediaItem(item),
     ),
     voteSummary,
-    rating: projectRatings[typedProject.id] ?? null,
+    rating: ownerIsDemo ? null : projectRatings[typedProject.id] ?? null,
     viewsCount,
     ownerIsDemo,
     isAuthenticated: Boolean(user),
@@ -836,7 +836,8 @@ async function loadPublicProfilePageData(
       .filter((project) => isPublicModerationStatus(project.moderation_status))
       .map((project) => ({
         ...project,
-        score: projectRatings[project.id] ?? project.score,
+        // A demo profile's work is a sample: it carries no rating.
+        score: isDemo ? null : projectRatings[project.id] ?? project.score,
       })),
     articles: (
       (articlesResponse.data || []) as unknown as Array<
@@ -873,7 +874,7 @@ async function loadPublicProfilePageData(
     salary: privateDetails.salary,
     hourlyRate: privateDetails.hourlyRate,
     voteSummary,
-    profileRating: creatorRatings[typedProfile.id] ?? null,
+    profileRating: isDemo ? null : creatorRatings[typedProfile.id] ?? null,
     isDemo,
     isAuthenticated: Boolean(user),
     isOwner,
