@@ -217,6 +217,7 @@ export default function PublicProfileShowcase({
   data,
   isAdmin = false,
   messaging = null,
+  embedded = false,
 }: {
   locale: string;
   dictionary: Dictionary;
@@ -224,6 +225,13 @@ export default function PublicProfileShowcase({
   isAdmin?: boolean;
   /** Whether the visitor may write to this person on the site (see message_permission()). */
   messaging?: ProfileMessaging | null;
+  /**
+   * The page drawn as a live miniature inside another page (the home hero):
+   * the same markup and styling, minus what only makes sense on the page
+   * itself — the vote block, the PDF export, the AI summary fetch, an eager
+   * cover and a second <h1>.
+   */
+  embedded?: boolean;
 }) {
   const {
     profile,
@@ -340,7 +348,7 @@ export default function PublicProfileShowcase({
                   dictionary={dictionary}
                   hideOwner
                   variant={projectLayout === "gallery" ? "galleryFeatured" : "featured"}
-                  priority
+                  priority={!embedded}
                   project={{
                     ...featuredProject,
                     slug: featuredProject.slug || "",
@@ -444,8 +452,11 @@ export default function PublicProfileShowcase({
         ...getProfileFontStyle(presentation.fontPreset),
       };
 
+  const Root = embedded ? "div" : "main";
+  const NameHeading = embedded ? "p" : "h1";
+
   return (
-    <main className="mx-auto max-w-[88rem] px-0 py-4 sm:px-6 sm:py-8">
+    <Root className={embedded ? "" : "mx-auto max-w-[88rem] px-0 py-4 sm:px-6 sm:py-8"}>
       <div
         className="relative overflow-hidden rounded-none border-y sm:rounded-hero sm:border"
         style={containerStyle}
@@ -513,7 +524,7 @@ export default function PublicProfileShowcase({
 
                   <div className="min-w-0">
                     {profile.categoryName ? <p className="mb-1 text-[11px] font-semibold uppercase tracking-eyebrow sm:mb-1.5 sm:text-xs" style={{ color: eyebrowColor }}>{profile.categoryName}</p> : null}
-                    <h1 className="font-display font-semibold tracking-tight" style={{ fontSize: `clamp(1.4rem, 3.6vw, ${2.2 * typeScale.heading}rem)`, lineHeight: 1.1 }}>{displayName}</h1>
+                    <NameHeading className="font-display font-semibold tracking-tight" style={{ fontSize: `clamp(1.4rem, 3.6vw, ${2.2 * typeScale.heading}rem)`, lineHeight: 1.1 }}>{displayName}</NameHeading>
                   </div>
                 </div>
 
@@ -617,7 +628,9 @@ export default function PublicProfileShowcase({
                   {!isOwner && (
                     <BookmarkButton targetType="profile" targetId={profile.id} initialBookmarked={isBookmarked} isAuthenticated={isAuthenticated} />
                   )}
-                  <ProfilePdfExport data={data} portfolioUrl={portfolioUrl} label="PDF" />
+                  {embedded ? null : (
+                    <ProfilePdfExport data={data} portfolioUrl={portfolioUrl} label="PDF" />
+                  )}
                   {isOwner && portfolioUrl && profile.username ? (
                     <ProfileShareDialog
                       profileUrl={portfolioUrl}
@@ -632,7 +645,7 @@ export default function PublicProfileShowcase({
             </div>
           </section>
 
-          {profile.username ? (
+          {profile.username && !embedded ? (
             <div className="mt-4 sm:mt-6">
               <ProfileAiSummaryPublic
                 username={profile.username}
@@ -662,10 +675,10 @@ export default function PublicProfileShowcase({
           {/* Rated after the work, not before it: the score itself is a chip
               next to the name, the votes come once the visitor has seen why.
               A demo profile is a sample, so there is nothing to rate. */}
-          {isOwner || isDemo ? null : <ProfileVoteButtons profileId={profile.id} initialVote={voteSummary.currentVote} initialLikes={voteSummary.likes} initialDislikes={voteSummary.dislikes} isAuthenticated={isAuthenticated} isOwner={isOwner} className="mt-4 rounded-panel bg-[color:var(--surface-muted)] p-4 sm:mt-6 sm:p-5" />}
+          {isOwner || isDemo || embedded ? null : <ProfileVoteButtons profileId={profile.id} initialVote={voteSummary.currentVote} initialLikes={voteSummary.likes} initialDislikes={voteSummary.dislikes} isAuthenticated={isAuthenticated} isOwner={isOwner} className="mt-4 rounded-panel bg-[color:var(--surface-muted)] p-4 sm:mt-6 sm:p-5" />}
         </div>
       </div>
-    </main>
+    </Root>
   );
 }
 

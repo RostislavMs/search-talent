@@ -248,24 +248,24 @@ export async function getSitemapEntries(id: SitemapId): Promise<SitemapEntry[]> 
   if (id === "profiles") {
     const { data } = await supabase
       .from("profiles")
-      .select("user_id, username, bio, updated_at")
+      .select("user_id, username, updated_at")
       .eq("moderation_status", "approved")
       .not("username", "is", null)
       .order("updated_at", { ascending: false })
       .limit(SITEMAP_PAGE_SIZE);
 
-    // A profile is noindex (and so must stay out of the sitemap) when it has no
-    // visible projects and no bio — mirror the page's thin-content rule. We only
-    // need to know which owners have at least one public project.
+    // A profile below the listing bar (too few public projects) is noindex, so
+    // it stays out of the sitemap too — mirror the page's rule.
     const { data: projectOwners } = await supabase
       .from("projects")
       .select("owner_id")
       .eq("moderation_status", "approved")
       .eq("status", "published");
 
-    const ownersWithProjects = new Set(
-      (projectOwners || []).map((row) => row.owner_id),
-    );
+    const projectCountByOwner = new Map<string, number>();
+    for (const row of projectOwners || []) {
+      projectCountByOwner.set(row.owner_id, (projectCountByOwner.get(row.owner_id) ?? 0) + 1);
+    }
     // Demo profiles are noindex, so they stay out of the sitemap too.
     const demoUserIds = await loadDemoUserIds(supabase);
 
@@ -273,8 +273,7 @@ export async function getSitemapEntries(id: SitemapId): Promise<SitemapEntry[]> 
       .filter((profile) => !demoUserIds.has(profile.user_id))
       .filter((profile) =>
         isProfileIndexable({
-          projectCount: ownersWithProjects.has(profile.user_id) ? 1 : 0,
-          bio: profile.bio,
+          projectCount: projectCountByOwner.get(profile.user_id) ?? 0,
         }),
       )
       .flatMap((profile) =>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TOP_CREATORS_MIN_BOARD_SIZE } from "@/lib/constants/visibility";
 import type { RankedCreator, RankedProject } from "@/lib/db/leaderboards";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { formatScore } from "@/lib/plural";
 import { buildProjectPath } from "@/lib/projects";
 import { toPlainText } from "@/lib/plain-text";
 import LocalizedLink from "@/components/ui/localized-link";
@@ -62,7 +63,7 @@ function LeaderboardScore({
 }) {
   return (
     <span className="font-display shrink-0 whitespace-nowrap rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-on-soft">
-      {score} {dictionary.home.leaderboardScore}
+      {formatScore(score, dictionary.common)}
     </span>
   );
 }

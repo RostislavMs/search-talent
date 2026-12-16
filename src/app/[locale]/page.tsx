@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import ArticleCard from "@/components/article-card";
 import HomeExampleCard from "@/components/home-example-card";
+import HomeLivePortfolio from "@/components/home-live-portfolio";
 import HomeTopRated from "@/components/home-top-rated";
 import SeoFaqSection from "@/components/seo-faq-section";
 import { HomeBelowHeroSkeleton } from "@/components/skeletons/home-page-skeleton";
 import { HeroExampleSkeleton } from "@/components/skeletons/hero-skeletons";
 import { ButtonLink } from "@/components/ui/Button";
 import LocalizedLink from "@/components/ui/localized-link";
-import { getHeroExamplePortfolio, getLatestArticles } from "@/lib/db/marketing";
+import ProjectCard from "@/components/project-card";
+import {
+  getHeroExamplePortfolio,
+  getHomeRecentWork,
+  getLatestArticles,
+} from "@/lib/db/marketing";
 import { getLeaderboards } from "@/lib/db/leaderboards";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { isRankingReady } from "@/lib/leaderboard-display";
 import { getMarketingContent } from "@/lib/marketing-content";
 import { beat } from "@/lib/motion";
 import { getCurrentUser } from "@/lib/supabase/current-user";
@@ -82,9 +89,31 @@ async function HeroExampleLink({ dictionary }: { dictionary: Dictionary }) {
   );
 }
 
-async function HeroExample({ dictionary }: { dictionary: Dictionary }) {
+/**
+ * The example portfolio, live: the real profile page in miniature. The summary
+ * card is only a fallback for when the page itself cannot be loaded.
+ */
+async function HeroExample({
+  dictionary,
+  locale,
+}: {
+  dictionary: Dictionary;
+  locale: Locale;
+}) {
+  const example = await getHeroExamplePortfolio();
+  const card = <HomeExampleCard example={example} dictionary={dictionary} />;
+
+  if (!example) {
+    return card;
+  }
+
   return (
-    <HomeExampleCard example={await getHeroExamplePortfolio()} dictionary={dictionary} />
+    <HomeLivePortfolio
+      username={example.username}
+      locale={locale}
+      dictionary={dictionary}
+      fallback={card}
+    />
   );
 }
 
@@ -198,7 +227,7 @@ export default async function LocalizedHomePage({
           */}
           <div className="lg:self-center">
             <Suspense fallback={<HeroExampleSkeleton />}>
-              <HeroExample dictionary={dictionary} />
+              <HeroExample dictionary={dictionary} locale={locale} />
             </Suspense>
           </div>
         </div>
@@ -211,48 +240,21 @@ export default async function LocalizedHomePage({
   );
 }
 
-/**
- * One audience's path in "How it works": numbered steps straight on the panel.
- * The steps used to sit in boxes of their own inside the panel inside the
- * section — three nested surfaces for three lines of text.
- */
-function HowItWorksTrack({
-  title,
-  steps,
-}: {
-  title: string;
-  steps: ReadonlyArray<{ title: string; description: string }>;
-}) {
-  return (
-    <article className="rounded-panel app-panel p-4 sm:p-5">
-      <h3 className="text-lg font-semibold text-[color:var(--foreground)]">{title}</h3>
-      <ol className="mt-4 space-y-4">
-        {steps.map((step, index) => (
-          <li key={step.title} className="flex gap-3">
-            <span
-              aria-hidden="true"
-              className="font-mono flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft px-2 text-xs font-semibold tabular-nums text-brand-on-soft"
-            >
-              {index + 1}
-            </span>
-            <div className="min-w-0">
-              <h4 className="font-semibold text-[color:var(--foreground)]">{step.title}</h4>
-              <p className="mt-1 hidden text-sm leading-6 app-muted sm:block">{step.description}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </article>
-  );
-}
-
 async function HomeBelowContent({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
   const marketing = getMarketingContent(locale);
-  const [leaderboards, latestArticles] = await Promise.all([
+  const [leaderboards, latestArticles, recentWork] = await Promise.all([
     getLeaderboards(),
     getLatestArticles(4, locale),
+    getHomeRecentWork(),
   ]);
+  // Rankings of two or three people are not rankings: until enough creators
+  // and projects from different authors qualify, the home shows recent work in
+  // that place, and the boards return on their own as people join.
+  const showRankings = isRankingReady({
+    creators: leaderboards.creators.all.length,
+    projects: leaderboards.projects.all.length,
+  });
 
   return (
     <>
@@ -278,7 +280,7 @@ async function HomeBelowContent({ locale }: { locale: Locale }) {
             <li
               key={item.title}
               style={beat(index)}
-              className="relative overflow-hidden rounded-3xl app-panel p-5"
+              className="relative flex flex-col overflow-hidden rounded-3xl app-panel p-5"
             >
               <span
                 aria-hidden="true"
@@ -288,48 +290,108 @@ async function HomeBelowContent({ locale }: { locale: Locale }) {
                 {item.title}
               </h3>
               <p className="mt-1.5 text-sm leading-6 app-muted">{item.description}</p>
+              {/* The proof: where the claim can be checked, pinned to the
+                  card's foot so the four line up whatever the text length. */}
+              <div className="mt-auto pt-4 text-sm">
+                {item.showAddress ? (
+                  <span className="inline-block max-w-full truncate rounded-full border app-border px-3 py-1 font-mono text-xs text-[color:var(--foreground)]">
+                    {marketing.home.featureAddress}
+                  </span>
+                ) : item.links.length > 0 ? (
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {item.linksLabel ? <span className="app-soft">{item.linksLabel}</span> : null}
+                    {item.links.map((link) => (
+                      <LocalizedLink
+                        key={link.href}
+                        href={link.href}
+                        className="font-medium text-[color:var(--foreground)] underline underline-offset-4 hover:no-underline"
+                      >
+                        {link.label}
+                      </LocalizedLink>
+                    ))}
+                  </p>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>
-      </section>
 
-      {/* Desire — соціальний доказ через топ-рейтинги */}
-      <div className="mt-6 sm:mt-10">
-        <HomeTopRated
-          dictionary={{
-            home: dictionary.home,
-            common: dictionary.common,
-            projectPage: { likes: dictionary.projectPage.likes },
-          }}
-          creators={leaderboards.creators}
-          projects={leaderboards.projects}
-          freshCreators={leaderboards.freshCreators}
-        />
-      </div>
-
-      {/* Action — як це працює */}
-      <section
-        aria-labelledby="home-how-heading"
-        className="mt-6 rounded-none app-card p-5 sm:mt-8 sm:rounded-hero sm:p-6"
-      >
-        <h2
-          id="home-how-heading"
-          className="font-display text-3xl font-medium tracking-tight text-[color:var(--foreground)] sm:text-4xl"
-        >
-          {marketing.home.howItWorksTitle}
-        </h2>
-
-        <div className="mt-5 grid gap-4 lg:grid-cols-2">
-          <HowItWorksTrack
-            title={marketing.home.talentTrackTitle}
-            steps={marketing.home.talentSteps}
-          />
-          <HowItWorksTrack
-            title={marketing.home.explorerTrackTitle}
-            steps={marketing.home.explorerSteps}
-          />
+        {/* "How it works" used to be a section of its own, two tracks of three
+            boxed steps. The steps are one line each, so they sit under the
+            features as a short "getting started" strip, and the visitor who is
+            looking for someone gets a single line instead of a whole track. */}
+        <div className="mt-6 flex flex-col gap-4 border-t app-border pt-5 sm:mt-7 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold uppercase tracking-eyebrow app-soft">
+              {marketing.home.startTitle}
+            </h3>
+            <ol className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6">
+              {marketing.home.startSteps.map((step, index) => (
+                <li key={step} className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="font-mono flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft px-2 text-xs font-semibold tabular-nums text-brand-on-soft"
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="font-medium text-[color:var(--foreground)]">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p className="text-sm leading-6 app-muted lg:max-w-sm lg:text-right">
+            {marketing.home.seekerLine}{" "}
+            <LocalizedLink
+              href="/talents"
+              className="font-medium text-[color:var(--foreground)] underline underline-offset-4 hover:no-underline"
+            >
+              {marketing.home.seekerCta}
+            </LocalizedLink>
+          </p>
         </div>
       </section>
+
+      {/* Desire — соціальний доказ: рейтинги, коли їх є з кого скласти,
+          а доти — свіжі роботи. */}
+      {showRankings ? (
+        <div className="mt-6 sm:mt-10">
+          <HomeTopRated
+            dictionary={{
+              home: dictionary.home,
+              common: dictionary.common,
+              projectPage: { likes: dictionary.projectPage.likes },
+            }}
+            creators={leaderboards.creators}
+            projects={leaderboards.projects}
+            freshCreators={leaderboards.freshCreators}
+          />
+        </div>
+      ) : recentWork.length > 0 ? (
+        <section
+          aria-labelledby="home-recent-heading"
+          className="mt-6 rounded-none app-card p-5 sm:mt-8 sm:rounded-hero sm:p-7"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2
+              id="home-recent-heading"
+              className="font-display text-3xl font-medium tracking-tight text-[color:var(--foreground)] sm:text-4xl"
+            >
+              {dictionary.home.recentWorkTitle}
+            </h2>
+            <LocalizedLink
+              href="/projects"
+              className="text-sm font-medium text-[color:var(--foreground)] underline underline-offset-4 hover:no-underline"
+            >
+              {dictionary.home.recentWorkCta}
+            </LocalizedLink>
+          </div>
+          <div className="app-cascade app-cascade--auto mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {recentWork.map((project) => (
+              <ProjectCard key={project.id} dictionary={dictionary} project={project} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* Вторинний контент — статті */}
       <section

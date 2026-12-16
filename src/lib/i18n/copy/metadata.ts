@@ -92,7 +92,7 @@ export const metadataCopy = {
     ratingGuide: {
       title: "How the Rating Works — Full Guide",
       description:
-        "Complete guide to the SearchTalent rating system: factors, weights, Wilson score, time decay, badges, and how to earn points.",
+        "Complete guide to the SearchTalent rating system: factors, weights, Wilson score, time decay, badges, and how to raise your rating.",
     },
     faq: {
       title: "FAQ — Help & Common Questions",
@@ -203,7 +203,7 @@ export const metadataCopy = {
     ratingGuide: {
       title: "Як працює рейтинг — повний гайд",
       description:
-        "Повний гайд по рейтинговій системі SearchTalent: фактори, ваги, Wilson score, згасання у часі, відзнаки та як чесно заробляти бали рейтингу.",
+        "Повний гайд по рейтинговій системі SearchTalent: фактори, ваги, Wilson score, згасання у часі, відзнаки та як чесно підняти рейтинг.",
     },
     faq: {
       title: "FAQ — поширені запитання",

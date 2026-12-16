@@ -594,3 +594,132 @@ export async function getArticleCategoryBySlug(slug: string) {
     adminOnly: Boolean(row.admin_only),
   };
 }
+
+export type HomeRecentWorkItem = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  cover_url: string;
+  kind: string | null;
+  ownerName: string | null;
+  ownerUsername: string | null;
+};
+
+/** How many cards the home "Recent work" grid shows (two rows of four). */
+export const HOME_RECENT_WORK_SIZE = 8;
+const RECENT_WORK_ROWS = 200;
+
+/**
+ * What the home page shows in place of the rankings until there is a ranking
+ * worth showing (isRankingReady): recent work with a cover, a different author
+ * per card first, real people before demo profiles. A second piece from the
+ * same author only fills places nobody else can.
+ */
+async function loadHomeRecentWork(): Promise<HomeRecentWorkItem[]> {
+  const supabase = createPublicReadOnlyClient();
+  if (!supabase) {
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, owner_id, title, slug, description, cover_url, kind, created_at, is_pinned")
+    .eq("status", "published")
+    .eq("moderation_status", "approved")
+    .not("cover_url", "is", null)
+    .order("is_pinned", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(RECENT_WORK_ROWS);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  type Row = {
+    id: string;
+    owner_id: string;
+    title: string;
+    slug: string | null;
+    description: string | null;
+    cover_url: string | null;
+    kind: string | null;
+  };
+  const rows = ((data || []) as Row[]).filter((row) => row.slug && row.cover_url);
+  const ownerIds = [...new Set(rows.map((row) => row.owner_id))];
+
+  const [blocklisted, ownersResponse] = await Promise.all([
+    loadBlocklistedProjectIds(
+      supabase,
+      rows.map((row) => row.id),
+    ),
+    ownerIds.length > 0
+      ? supabase
+          .from("profiles")
+          .select("user_id, username, name, is_demo, moderation_status")
+          .in("user_id", ownerIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  if (ownersResponse.error) {
+    throw new Error(ownersResponse.error.message);
+  }
+
+  type Owner = {
+    user_id: string;
+    username: string | null;
+    name: string | null;
+    is_demo: boolean | null;
+    moderation_status: string | null;
+  };
+  const owners = new Map(
+    ((ownersResponse.data || []) as Owner[])
+      .filter((owner) => owner.username && owner.moderation_status === "approved")
+      .map((owner) => [owner.user_id, owner]),
+  );
+
+  const usable = rows.filter((row) => !blocklisted.has(row.id) && owners.has(row.owner_id));
+  // Rows arrive pinned-then-newest, so each author's first row is their best
+  // pick; a stable sort then puts real people ahead of demo profiles.
+  const isDemo = (row: Row) => Number(Boolean(owners.get(row.owner_id)?.is_demo));
+  const firstPicks: Row[] = [];
+  const secondPicks: Row[] = [];
+  const seen = new Set<string>();
+  for (const row of usable) {
+    (seen.has(row.owner_id) ? secondPicks : firstPicks).push(row);
+    seen.add(row.owner_id);
+  }
+  const ordered = [
+    ...firstPicks.filter((row) => !isDemo(row)),
+    ...firstPicks.filter((row) => isDemo(row)),
+    ...secondPicks.filter((row) => !isDemo(row)),
+  ].slice(0, HOME_RECENT_WORK_SIZE);
+
+  return ordered.map((row) => {
+    const owner = owners.get(row.owner_id);
+    return {
+      id: row.id,
+      title: row.title,
+      slug: row.slug as string,
+      description: row.description,
+      cover_url: row.cover_url as string,
+      kind: row.kind,
+      ownerName: owner?.name ?? null,
+      ownerUsername: owner?.username ?? null,
+    };
+  });
+}
+
+const getCachedHomeRecentWork = unstable_cache(loadHomeRecentWork, ["home-recent-work-v1"], {
+  revalidate: LEADERBOARDS_CACHE_REVALIDATE_SECONDS,
+  tags: [LEADERBOARDS_CACHE_TAG],
+});
+
+export async function getHomeRecentWork(): Promise<HomeRecentWorkItem[]> {
+  try {
+    return await getCachedHomeRecentWork();
+  } catch (error) {
+    console.error("[marketing] recent work unavailable:", error);
+    return [];
+  }
+}

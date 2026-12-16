@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   LEADERBOARD_DISPLAY_SIZE,
   TOP_CREATOR_MIN_COMPLETENESS_PERCENT,
+  TOP_CREATORS_MIN_BOARD_SIZE,
   TOP_PROJECTS_MAX_PER_OWNER,
+  TOP_PROJECTS_MIN_BOARD_SIZE,
 } from "@/lib/constants/visibility";
 import {
+  isRankingReady,
   isTopCreatorEligible,
   selectFreshCreators,
   selectTopCreators,
@@ -74,7 +77,7 @@ describe("selectTopProjects", () => {
     ).toHaveLength(TOP_PROJECTS_MAX_PER_OWNER);
   });
 
-  it("tops up with the next-best projects when too few authors fill the board", () => {
+  it("keeps the cap when too few authors fill the board: a short board, not one author", () => {
     const ranked = [
       project("1", "nyx"),
       project("2", "nyx"),
@@ -84,17 +87,7 @@ describe("selectTopProjects", () => {
       project("6", "rostyslav"),
       project("7", "rostyslav"),
     ];
-    // Different authors first, then the overflow in rank order.
-    expect(selectTopProjects(ranked).map((p) => p.id)).toEqual([
-      "1",
-      "2",
-      "4",
-      "6",
-      "3",
-      "5",
-      "7",
-    ]);
-    expect(selectTopProjects(ranked, 5).map((p) => p.id)).toEqual(["1", "2", "4", "6", "3"]);
+    expect(selectTopProjects(ranked).map((p) => p.id)).toEqual(["1", "2", "4", "6"]);
   });
 
   it("caps ownerless projects individually instead of as one author", () => {
@@ -105,6 +98,16 @@ describe("selectTopProjects", () => {
   it("stops at the display size", () => {
     const ranked = Array.from({ length: 30 }, (_, i) => project(`${i}`, `owner-${i}`));
     expect(selectTopProjects(ranked)).toHaveLength(LEADERBOARD_DISPLAY_SIZE);
+  });
+});
+
+describe("isRankingReady", () => {
+  it("needs enough creators and enough projects", () => {
+    expect(
+      isRankingReady({ creators: TOP_CREATORS_MIN_BOARD_SIZE, projects: TOP_PROJECTS_MIN_BOARD_SIZE }),
+    ).toBe(true);
+    expect(isRankingReady({ creators: 2, projects: 10 })).toBe(false);
+    expect(isRankingReady({ creators: 10, projects: TOP_PROJECTS_MIN_BOARD_SIZE - 1 })).toBe(false);
   });
 });
 

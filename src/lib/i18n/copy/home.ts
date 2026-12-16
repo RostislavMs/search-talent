@@ -29,9 +29,10 @@ export const homeCopy = {
     topCreatorsTitle: "Top talents",
     freshCreatorsTitle: "New portfolios",
     topProjectsTitle: "Top projects",
+    recentWorkTitle: "Recent work",
+    recentWorkCta: "All projects",
     allTime: "All time",
     thisMonth: "Last 30 days",
-    leaderboardScore: "rating",
     leaderboardEmpty:
       "Nothing here yet. Publish a project and it could show up here.",
     projectsCountLabel: "Projects",
@@ -69,9 +70,10 @@ export const homeCopy = {
     topCreatorsTitle: "Топ фахівців",
     freshCreatorsTitle: "Нові портфоліо",
     topProjectsTitle: "Топ проєктів",
+    recentWorkTitle: "Свіжі роботи",
+    recentWorkCta: "Усі проєкти",
     allTime: "За весь час",
     thisMonth: "Останні 30 днів",
-    leaderboardScore: "рейтинг",
     leaderboardEmpty:
       "Тут поки порожньо. Опублікуйте проєкт, і він може з'явитися тут.",
     projectsCountLabel: "Проєкти",

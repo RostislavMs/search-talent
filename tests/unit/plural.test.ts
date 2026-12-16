@@ -6,27 +6,22 @@ describe("formatScore", () => {
   const uk = dictionaries.uk.common;
   const en = dictionaries.en.common;
 
-  it("declines «бал» by the number in Ukrainian", () => {
-    expect(formatScore(1, uk)).toBe("1 бал");
-    expect(formatScore(21, uk)).toBe("21 бал");
-    expect(formatScore(31, uk)).toBe("31 бал");
-    expect(formatScore(2, uk)).toBe("2 бали");
-    expect(formatScore(34, uk)).toBe("34 бали");
-    expect(formatScore(52, uk)).toBe("52 бали");
-    expect(formatScore(5, uk)).toBe("5 балів");
-    expect(formatScore(11, uk)).toBe("11 балів");
-    expect(formatScore(25, uk)).toBe("25 балів");
-    expect(formatScore(0, uk)).toBe("0 балів");
+  // One word for the score everywhere: «рейтинг», never «бали».
+  it("reads «Рейтинг N» in Ukrainian whatever the number", () => {
+    expect(formatScore(1, uk)).toBe("Рейтинг 1");
+    expect(formatScore(31, uk)).toBe("Рейтинг 31");
+    expect(formatScore(34, uk)).toBe("Рейтинг 34");
+    expect(formatScore(25, uk)).toBe("Рейтинг 25");
+    expect(formatScore(0, uk)).toBe("Рейтинг 0");
   });
 
-  it("uses point / points in English", () => {
-    expect(formatScore(1, en)).toBe("1 point");
-    expect(formatScore(34, en)).toBe("34 points");
-    expect(formatScore(0, en)).toBe("0 points");
+  it("reads «Rating N» in English", () => {
+    expect(formatScore(1, en)).toBe("Rating 1");
+    expect(formatScore(34, en)).toBe("Rating 34");
   });
 
-  it("formats a fractional score with the «other» form", () => {
-    expect(formatScore(1.5, uk)).toBe(`${new Intl.NumberFormat("uk-UA").format(1.5)} бала`);
+  it("formats a fractional score in the locale", () => {
+    expect(formatScore(1.5, uk)).toBe(`Рейтинг ${new Intl.NumberFormat("uk-UA").format(1.5)}`);
   });
 });
 

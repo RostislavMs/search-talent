@@ -74,7 +74,7 @@ export async function generateMetadata({
   const isThin =
     !data ||
     data.isDemo ||
-    !isProfileIndexable({ projectCount, bio: data.profile.bio });
+    !isProfileIndexable({ projectCount });
 
   return buildProfilePageMetadata({
     locale,
