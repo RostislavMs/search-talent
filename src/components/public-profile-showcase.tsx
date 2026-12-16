@@ -141,27 +141,31 @@ function getSectionSpan(size: ProfileSectionSize) {
   }
 }
 
+/**
+ * One block of the profile. The heading carries the hierarchy on its own (no
+ * accent bar above it), and a `flat` block has no box at all: it sits on the
+ * page, aligned with the hero's edge.
+ */
 function SectionCard({
   title,
-  accentColor,
   cardStyle,
   className,
+  flat = false,
   children,
 }: {
   title: string;
-  accentColor: string;
   cardStyle?: CSSProperties;
   className?: string;
+  flat?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
-      className={`relative overflow-hidden rounded-2xl p-4 sm:rounded-panel sm:p-6 ${className ?? ""}`}
+      className={`relative ${flat ? "py-1" : "overflow-hidden rounded-2xl p-4 sm:rounded-panel sm:p-6"} ${className ?? ""}`}
       style={cardStyle}
     >
-      <div className="mb-4 h-[3px] w-10 rounded-full" style={{ backgroundColor: accentColor }} />
-      <h2 className="font-display text-xl font-semibold tracking-tight text-[color:var(--foreground)]">{title}</h2>
-      <div className="mt-4">{children}</div>
+      <h2 className="font-display text-2xl font-semibold tracking-tight text-[color:var(--foreground)] sm:text-[1.75rem] sm:leading-tight">{title}</h2>
+      <div className="mt-4 sm:mt-5">{children}</div>
     </section>
   );
 }
@@ -179,10 +183,10 @@ function getThemeStyle(presentation: ProfilePresentation) {
       presentation.cardStyle === "glass"
         ? withAlpha("#ffffff", 0.07)
         : withAlpha(presentation.panelColor, 0.78),
-    "--border":
-      presentation.cardStyle === "outline"
-        ? withAlpha(accent, 0.8)
-        : withAlpha(presentation.textColor, 0.12),
+    "--border": withAlpha(
+      presentation.textColor,
+      presentation.cardStyle === "outline" ? 0.2 : 0.12,
+    ),
     "--muted-foreground": presentation.mutedColor,
     "--soft-foreground": withAlpha(presentation.mutedColor, 0.84),
     "--shadow": `0 28px 90px ${withAlpha("#020617", 0.26)}`,
@@ -305,6 +309,15 @@ export default function PublicProfileShowcase({
     experienceLabel && profile.experience_level !== "no_experience"
       ? dictionary.creatorProfile.experienceChip.replace("{value}", experienceLabel)
       : experienceLabel;
+  // Username, place and experience read as one plain line under the name;
+  // they used to be three chips beside three more.
+  const metaLine = [
+    profile.username ? `@${profile.username}` : null,
+    [profile.city, profile.countryName].filter(Boolean).join(", ") || null,
+    experienceChip,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const ratingChip =
     typeof profileRating === "number" ? formatScore(profileRating, dictionary.common) : null;
   // Hiding the contacts block (Visibility → Contacts) hides the channels, but
@@ -320,13 +333,13 @@ export default function PublicProfileShowcase({
     // The headline already sits under the name in the hero, so "About" carries
     // only the bio instead of repeating it in a "Position" box.
     ["about", { title: dictionary.creatorProfile.about, visible: profile.visibility.about && Boolean(profile.bio), content: <div style={{ fontSize: `${typeScale.body}rem` }}><ExpandableProfileBio content={profile.bio || ""} locale={locale} accentColor={presentation.accentColor} /></div> }],
-    ["professionalDetails", { title: dictionary.creatorProfile.professionalDetails, visible: profile.visibility.professionalDetails && Boolean(salary || hourlyRate || profile.open_to.length > 0 || (profile.work_formats?.length || 0) > 0 || profile.additional_info), content: <div className="space-y-4"><div className="grid gap-4 md:grid-cols-2">{salary && <div className="rounded-2xl app-panel p-3 sm:p-4"><p className="text-xs font-semibold uppercase tracking-eyebrow app-soft">{dictionary.creatorProfile.salaryExpectations}</p><p className="mt-2 text-sm text-[color:var(--foreground)]">{salary.amount}{salary.currency ? ` ${salary.currency.toUpperCase()}` : ""}</p></div>}{hourlyRateLine && <div className="rounded-2xl app-panel p-3 sm:p-4"><p className="text-xs font-semibold uppercase tracking-eyebrow app-soft">{dictionary.openTo.hourlyRate}</p><p className="mt-2 text-sm text-[color:var(--foreground)]">{hourlyRateLine}</p></div>}</div>{profile.open_to.length > 0 && <div><p className="text-sm font-medium text-[color:var(--foreground)]">{dictionary.openTo.toggle}</p><div className="mt-2 flex flex-wrap gap-2">{profile.open_to.map((item) => <span key={item} className="rounded-full app-panel px-3 py-1 text-sm app-muted">{dictionary.openTo.options[item]}</span>)}</div></div>}{(profile.work_formats?.length || 0) > 0 && <div><p className="text-sm font-medium text-[color:var(--foreground)]">{dictionary.creatorProfile.workFormats}</p><div className="mt-2 flex flex-wrap gap-2">{(profile.work_formats || []).map((item) => <span key={item} className="rounded-full app-panel px-3 py-1 text-sm app-muted">{getWorkFormatLabel(item, dictionary)}</span>)}</div></div>}{profile.additional_info && <p className="text-sm leading-8 app-muted" style={{ fontSize: `${typeScale.body}rem` }}>{profile.additional_info}</p>}</div> }],
-    ["workExperience", { title: dictionary.creatorProfile.workExperience, visible: profile.visibility.workExperience && workExperience.length > 0, content: <div className="space-y-4">{workExperience.map((item) => <article key={item.id} className="rounded-2xl app-panel p-3 sm:p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-[color:var(--foreground)]">{item.position || "—"}</h3><p className="mt-1 text-sm app-muted">{item.company_name || "—"}</p></div><span className="text-sm app-soft">{item.started_year || "—"} - {item.is_current ? dictionary.creatorProfile.present : item.ended_year || "—"}</span></div>{item.responsibilities && <p className="mt-3 text-sm leading-7 app-muted">{item.responsibilities}</p>}</article>)}</div> }],
+    ["professionalDetails", { title: dictionary.creatorProfile.professionalDetails, visible: profile.visibility.professionalDetails && Boolean(salary || hourlyRate || profile.open_to.length > 0 || (profile.work_formats?.length || 0) > 0 || profile.additional_info), content: <div className="space-y-4"><div className="grid gap-4 md:grid-cols-2">{salary && <div><p className="text-xs font-semibold uppercase tracking-eyebrow app-soft">{dictionary.creatorProfile.salaryExpectations}</p><p className="mt-2 text-sm text-[color:var(--foreground)]">{salary.amount}{salary.currency ? ` ${salary.currency.toUpperCase()}` : ""}</p></div>}{hourlyRateLine && <div><p className="text-xs font-semibold uppercase tracking-eyebrow app-soft">{dictionary.openTo.hourlyRate}</p><p className="mt-2 text-sm text-[color:var(--foreground)]">{hourlyRateLine}</p></div>}</div>{profile.open_to.length > 0 && <div><p className="text-sm font-medium text-[color:var(--foreground)]">{dictionary.openTo.toggle}</p><div className="mt-2 flex flex-wrap gap-2">{profile.open_to.map((item) => <span key={item} className="rounded-full app-panel px-3 py-1 text-sm app-muted">{dictionary.openTo.options[item]}</span>)}</div></div>}{(profile.work_formats?.length || 0) > 0 && <div><p className="text-sm font-medium text-[color:var(--foreground)]">{dictionary.creatorProfile.workFormats}</p><div className="mt-2 flex flex-wrap gap-2">{(profile.work_formats || []).map((item) => <span key={item} className="rounded-full app-panel px-3 py-1 text-sm app-muted">{getWorkFormatLabel(item, dictionary)}</span>)}</div></div>}{profile.additional_info && <p className="text-sm leading-8 app-muted" style={{ fontSize: `${typeScale.body}rem` }}>{profile.additional_info}</p>}</div> }],
+    ["workExperience", { title: dictionary.creatorProfile.workExperience, visible: profile.visibility.workExperience && workExperience.length > 0, content: <div className="divide-y divide-[color:var(--border)]">{workExperience.map((item) => <article key={item.id} className="py-4 first:pt-0 last:pb-0"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-[color:var(--foreground)]">{item.position || "—"}</h3><p className="mt-1 text-sm app-muted">{item.company_name || "—"}</p></div><span className="text-sm app-soft">{item.started_year || "—"} - {item.is_current ? dictionary.creatorProfile.present : item.ended_year || "—"}</span></div>{item.responsibilities && <p className="mt-3 text-sm leading-7 app-muted">{item.responsibilities}</p>}</article>)}</div> }],
     ["skills", { title: dictionary.creatorProfile.skills, visible: profile.visibility.skills && technologies.length > 0, content: <CollapsibleTags items={technologies} initialCount={12} showMoreLabel={dictionary.creatorProfile.skillsShowAll} showLessLabel={dictionary.creatorProfile.skillsShowLess} /> }],
-    ["languages", { title: dictionary.creatorProfile.languages, visible: profile.visibility.languages && languages.length > 0, content: <div className="grid gap-3 md:grid-cols-2">{languages.map((item) => <div key={item.id} className="rounded-2xl app-panel p-3 sm:p-4"><p className="font-medium text-[color:var(--foreground)]">{item.name}</p><p className="mt-1 text-sm app-muted">{getLanguageLevelLabel(item.level, dictionary)}</p></div>)}</div> }],
-    ["education", { title: dictionary.creatorProfile.education, visible: profile.visibility.education && education.length > 0, content: <div className="space-y-4">{education.map((item) => <article key={item.id} className="rounded-2xl app-panel p-3 sm:p-4"><h3 className="font-semibold text-[color:var(--foreground)]">{item.institution || "—"}</h3><p className="mt-1 text-sm app-muted">{[item.degree, item.field_of_study].filter(Boolean).join(" • ")}</p>{(item.started_on || item.completed_on) && <p className="mt-1 text-sm app-soft">{[item.started_on, item.completed_on].filter(Boolean).join(" - ")}</p>}{item.description && <p className="mt-3 text-sm leading-7 app-muted">{item.description}</p>}</article>)}</div> }],
-    ["certificates", { title: dictionary.creatorProfile.certificates, visible: profile.visibility.certificates && certificates.length > 0, content: <div className="space-y-4">{certificates.map((item) => <article key={item.id} className="rounded-2xl app-panel p-3 sm:p-4"><h3 className="font-semibold text-[color:var(--foreground)]">{item.title || "—"}</h3><p className="mt-1 text-sm app-muted">{[item.issuer, item.issued_on].filter(Boolean).join(" • ")}</p><div className="mt-3 flex flex-wrap gap-2">{item.credential_url && <a href={item.credential_url} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">{dictionary.creatorProfile.openCertificateLink}</a>}{item.file_url && <a href={item.file_url} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">{item.file_name || dictionary.creatorProfile.openCertificateFile}</a>}</div></article>)}</div> }],
-    ["qa", { title: dictionary.creatorProfile.qa, visible: profile.visibility.qa && qas.length > 0, content: <div className="space-y-4">{qas.map((item) => <article key={item.id} className="rounded-2xl app-panel p-3 sm:p-4"><h3 className="font-semibold text-[color:var(--foreground)]">{item.question || "—"}</h3><p className="mt-3 text-sm leading-7 app-muted">{item.answer || "—"}</p></article>)}</div> }],
+    ["languages", { title: dictionary.creatorProfile.languages, visible: profile.visibility.languages && languages.length > 0, content: <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{languages.map((item) => <div key={item.id}><p className="font-medium text-[color:var(--foreground)]">{item.name}</p><p className="mt-1 text-sm app-muted">{getLanguageLevelLabel(item.level, dictionary)}</p></div>)}</div> }],
+    ["education", { title: dictionary.creatorProfile.education, visible: profile.visibility.education && education.length > 0, content: <div className="divide-y divide-[color:var(--border)]">{education.map((item) => <article key={item.id} className="py-4 first:pt-0 last:pb-0"><h3 className="font-semibold text-[color:var(--foreground)]">{item.institution || "—"}</h3><p className="mt-1 text-sm app-muted">{[item.degree, item.field_of_study].filter(Boolean).join(" • ")}</p>{(item.started_on || item.completed_on) && <p className="mt-1 text-sm app-soft">{[item.started_on, item.completed_on].filter(Boolean).join(" - ")}</p>}{item.description && <p className="mt-3 text-sm leading-7 app-muted">{item.description}</p>}</article>)}</div> }],
+    ["certificates", { title: dictionary.creatorProfile.certificates, visible: profile.visibility.certificates && certificates.length > 0, content: <div className="divide-y divide-[color:var(--border)]">{certificates.map((item) => <article key={item.id} className="py-4 first:pt-0 last:pb-0"><h3 className="font-semibold text-[color:var(--foreground)]">{item.title || "—"}</h3><p className="mt-1 text-sm app-muted">{[item.issuer, item.issued_on].filter(Boolean).join(" • ")}</p><div className="mt-3 flex flex-wrap gap-2">{item.credential_url && <a href={item.credential_url} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">{dictionary.creatorProfile.openCertificateLink}</a>}{item.file_url && <a href={item.file_url} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">{item.file_name || dictionary.creatorProfile.openCertificateFile}</a>}</div></article>)}</div> }],
+    ["qa", { title: dictionary.creatorProfile.qa, visible: profile.visibility.qa && qas.length > 0, content: <div className="divide-y divide-[color:var(--border)]">{qas.map((item) => <article key={item.id} className="py-4 first:pt-0 last:pb-0"><h3 className="font-semibold text-[color:var(--foreground)]">{item.question || "—"}</h3><p className="mt-2 text-sm leading-7 app-muted">{item.answer || "—"}</p></article>)}</div> }],
     ["contacts", { title: dictionary.creatorProfile.contacts, visible: profile.visibility.links && Boolean(hasPrivateContact || profile.telegram_username || profile.website || profile.github || profile.twitter || profile.linkedin || profile.behance || profile.dribbble || profile.artstation || profile.vimeo || profile.youtube || profile.instagram), content: <div className="space-y-6"><div className="space-y-3 text-sm">{contact.email && <a href={`mailto:${contact.email}`} className="block text-[color:var(--foreground)] underline decoration-[color:var(--border)] underline-offset-4">{dictionary.creatorProfile.contactEmail}: {contact.email}</a>}{profile.telegram_username && <a href={`https://t.me/${profile.telegram_username.replace(/^@/, "")}`} target="_blank" rel="noreferrer" className="block text-[color:var(--foreground)] underline decoration-[color:var(--border)] underline-offset-4">{dictionary.creatorProfile.telegram}: @{profile.telegram_username.replace(/^@/, "")}</a>}{contact.phone && <a href={`tel:${contact.phone}`} className="block text-[color:var(--foreground)] underline decoration-[color:var(--border)] underline-offset-4">{dictionary.creatorProfile.phone}: {contact.phone}</a>}{profile.preferred_contact_method && <p className="app-muted">{dictionary.creatorProfile.preferredContactMethod}: {getPreferredContactMethodLabel(profile.preferred_contact_method, dictionary)}</p>}{isOwner && hasPrivateContact && <p className="text-xs leading-5 app-soft">{dictionary.openTo.privateContactsHint}</p>}</div><div><div className="flex flex-wrap gap-2">{profile.website && <a href={profile.website} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">Website</a>}{profile.github && <a href={profile.github} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">GitHub</a>}{profile.twitter && <a href={profile.twitter} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">X / Twitter</a>}{profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">LinkedIn</a>}{profile.behance && <a href={profile.behance} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">Behance</a>}{profile.dribbble && <a href={profile.dribbble} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">Dribbble</a>}{profile.artstation && <a href={profile.artstation} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">ArtStation</a>}{profile.vimeo && <a href={profile.vimeo} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">Vimeo</a>}{profile.youtube && <a href={profile.youtube} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">YouTube</a>}{profile.instagram && <a href={profile.instagram} target="_blank" rel="noreferrer" className="rounded-full border app-border px-3 py-1 text-sm text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]">Instagram</a>}</div></div></div> }],
     [
       "projects",
@@ -363,6 +376,7 @@ export default function PublicProfileShowcase({
                 key={project.id}
                 dictionary={dictionary}
                 hideOwner
+                minimal
                 variant={projectCardVariant}
                 project={{
                   ...project,
@@ -418,9 +432,9 @@ export default function PublicProfileShowcase({
     ? undefined
     : getProfileSectionCardStyle(presentation);
   const sectionCardClassName = followSiteTheme ? "app-card" : "";
-  const accentBarColor = followSiteTheme
-    ? "var(--brand)"
-    : presentation.accentColor;
+  const heroCentered = presentation.heroAlignment === "center";
+  // "No borders": the blocks lose their boxes and sit on the page itself.
+  const flatSections = !followSiteTheme && presentation.cardStyle === "plain";
   const eyebrowColor = followSiteTheme
     ? "var(--muted-foreground)"
     : presentation.mutedColor;
@@ -503,8 +517,10 @@ export default function PublicProfileShowcase({
                   style={{ background: getProfileHeroOverlay(presentation) }}
                 />
               )}
-            <div className="relative grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
-              <div className={presentation.heroAlignment === "center" ? "text-center" : "text-left"}>
+            {/* Centred, the header is one column: text and buttons share the
+                page's axis instead of the left two-thirds of it. */}
+            <div className={`relative grid grid-cols-1 gap-6 sm:gap-8 ${heroCentered ? "justify-items-center" : "xl:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]"}`}>
+              <div className={heroCentered ? "w-full max-w-3xl text-center" : "text-left"}>
                 {!isOwner && isAdmin && (
                   <div className={`mb-4 flex flex-wrap items-center gap-3 sm:mb-5 ${presentation.heroAlignment === "center" ? "justify-center" : ""}`}>
                     <AdminContentQuickActions
@@ -524,12 +540,12 @@ export default function PublicProfileShowcase({
 
                   <div className="min-w-0">
                     {profile.categoryName ? <p className="mb-1 text-[11px] font-semibold uppercase tracking-eyebrow sm:mb-1.5 sm:text-xs" style={{ color: eyebrowColor }}>{profile.categoryName}</p> : null}
-                    <NameHeading className="font-display font-semibold tracking-tight" style={{ fontSize: `clamp(1.4rem, 3.6vw, ${2.2 * typeScale.heading}rem)`, lineHeight: 1.1 }}>{displayName}</NameHeading>
+                    <NameHeading className="font-display font-semibold tracking-tight" style={{ fontSize: `clamp(1.75rem, 4.4vw, ${3 * typeScale.heading}rem)`, lineHeight: 1.05 }}>{displayName}</NameHeading>
                   </div>
                 </div>
 
                 <div className={`mt-3 flex flex-wrap items-center gap-2 sm:mt-4 ${presentation.heroAlignment === "center" ? "justify-center" : ""}`}>
-                  <p className="text-sm app-muted">@{profile.username}</p>
+                  <p className="text-sm app-muted">{metaLine}</p>
                   {isDemo && (
                     <span
                       className="rounded-full border px-2.5 py-0.5 text-xs font-semibold sm:text-sm"
@@ -554,7 +570,7 @@ export default function PublicProfileShowcase({
                     </LocalizedLink>
                   )}
                 </div>
-                {profile.headline && <p className="mt-3 text-sm leading-6 app-muted sm:leading-7">{profile.headline}</p>}
+                {profile.headline && <p className={`mt-3 max-w-2xl ${heroCentered ? "mx-auto" : ""} text-base leading-7 text-[color:var(--foreground)] opacity-90 sm:text-lg sm:leading-8`}>{profile.headline}</p>}
                 {isDemo && (
                   <p className={`mt-3 text-sm leading-6 app-muted ${presentation.heroAlignment === "center" ? "text-center" : ""}`}>
                     {dictionary.creatorProfile.demoNote}{" "}
@@ -563,17 +579,15 @@ export default function PublicProfileShowcase({
                     </LocalizedLink>
                   </p>
                 )}
-                <div className={`mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4 ${presentation.heroAlignment === "center" ? "justify-center" : ""}`}>
-                  {(profile.city || profile.countryName) && <span className="rounded-full app-panel px-2.5 py-0.5 text-xs app-muted sm:text-sm">{[profile.city, profile.countryName].filter(Boolean).join(", ")}</span>}
-                  {experienceChip && <span className="rounded-full app-panel px-2.5 py-0.5 text-xs app-muted sm:text-sm">{experienceChip}</span>}
-                  {isOwner && (
+                {isOwner && (
+                  <div className={`mt-3 flex flex-wrap items-center gap-1.5 sm:mt-4 ${presentation.heroAlignment === "center" ? "justify-center" : ""}`}>
                     <ProfileCompletenessButton
                       completeness={completeness}
                       locale={locale}
                       editHref={`/${locale}/profile/edit`}
                     />
-                  )}
-                </div>
+                  </div>
+                )}
                 {openToLine && (
                   <p className={`mt-3 flex items-center gap-2 text-sm font-medium sm:mt-4 ${presentation.heroAlignment === "center" ? "justify-center" : ""}`}>
                     <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
@@ -596,7 +610,7 @@ export default function PublicProfileShowcase({
                 )}
               </div>
 
-              <div className="min-w-0 xl:self-end">
+              <div className={heroCentered ? "min-w-0" : "min-w-0 xl:self-end"}>
                 {/* Wraps on phones too: a sideways scroller with a hidden
                     scrollbar left Save, PDF and Share off-screen with no hint
                     that they were there. */}
@@ -654,7 +668,7 @@ export default function PublicProfileShowcase({
             </div>
           ) : null}
 
-          <div className="mt-4 grid gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-12">
+          <div className={`mt-6 grid lg:grid-cols-12 ${flatSections ? "gap-8 sm:mt-10 sm:gap-x-10 sm:gap-y-12" : "gap-4 sm:mt-8 sm:gap-6"}`}>
             {visibleSections.map((section) => (
               <div
                 key={section.id}
@@ -662,9 +676,9 @@ export default function PublicProfileShowcase({
               >
                 <SectionCard
                   title={section.title}
-                  accentColor={accentBarColor}
                   cardStyle={sectionCardStyle}
                   className={sectionCardClassName}
+                  flat={flatSections}
                 >
                   {section.content}
                 </SectionCard>

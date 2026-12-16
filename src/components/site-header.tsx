@@ -359,6 +359,7 @@ export default function SiteHeader({
   return (
     <header
       ref={headerRef}
+      data-site-header
       className="sticky top-0 z-40 border-b border-[color:var(--border)] bg-[color:var(--surface)]/90 backdrop-blur"
     >
       <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-2 sm:px-6 sm:py-3">

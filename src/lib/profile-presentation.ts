@@ -30,7 +30,7 @@ export const profileBackgroundModes = [
 // hero-only.
 export const profileSectionBackgroundModes = ["gradient", "solid"] as const;
 
-export const profileCardStyles = ["soft", "glass", "outline"] as const;
+export const profileCardStyles = ["soft", "glass", "outline", "plain"] as const;
 
 export const profileHeroAlignments = ["left", "center"] as const;
 
@@ -649,7 +649,8 @@ export function getProfileSectionBackground(
  * the section colours are the *fill*, so the two compose instead of fighting:
  *  - soft:    opaque fill + soft shadow + hairline border
  *  - glass:   translucent fill + backdrop blur (page shows through, frosted)
- *  - outline: no fill, just an accent border
+ *  - outline: no fill, just a hairline border
+ *  - plain:   nothing at all — the sections sit straight on the page
  */
 export function getProfileSectionCardStyle(
   presentation: ProfilePresentation,
@@ -663,9 +664,17 @@ export function getProfileSectionCardStyle(
         border: `1px solid ${withAlpha("#ffffff", 0.16)}`,
       };
     case "outline":
+      // The accent is kept for links and the main button; a border in it on
+      // every card made it mean nothing.
       return {
         background: "transparent",
-        border: `1px solid ${withAlpha(presentation.accentColor, 0.85)}`,
+        border: `1px solid ${withAlpha(presentation.textColor, 0.2)}`,
+      };
+    case "plain":
+      return {
+        background: "transparent",
+        border: "none",
+        boxShadow: "none",
       };
     case "soft":
     default:

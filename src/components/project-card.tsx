@@ -31,6 +31,7 @@ export default function ProjectCard({
   hideOwner = false,
   variant = "grid",
   priority = false,
+  minimal = false,
 }: {
   dictionary: Pick<Dictionary, "common" | "forms">;
   project: ProjectCardData;
@@ -57,6 +58,12 @@ export default function ProjectCard({
    *   enough (a container query, so a narrow block keeps it stacked).
    */
   variant?: "grid" | "masonry" | "featured" | "gallery" | "galleryFeatured" | "case";
+  /**
+   * The work and nothing else: cover, kind and title, no rating. The grid also
+   * drops the description; a `case` keeps it, since the text is its point.
+   * Used for the profile's cards below the featured one.
+   */
+  minimal?: boolean;
 }) {
   if (variant === "gallery" || variant === "galleryFeatured") {
     return (
@@ -65,6 +72,7 @@ export default function ProjectCard({
         project={project}
         wide={variant === "galleryFeatured"}
         priority={priority}
+        minimal={minimal}
       />
     );
   }
@@ -152,9 +160,11 @@ export default function ProjectCard({
               {kindLabel}
             </p>
           ) : null}
-          <span className="font-display ml-auto shrink-0 whitespace-nowrap rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-on-soft">
-            {scoreLabel}
-          </span>
+          {minimal ? null : (
+            <span className="font-display ml-auto shrink-0 whitespace-nowrap rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-on-soft">
+              {scoreLabel}
+            </span>
+          )}
         </div>
         <h3 className="font-display mt-2 break-words text-xl font-semibold tracking-tight text-[color:var(--foreground)]">
           {project.title}
@@ -172,7 +182,7 @@ export default function ProjectCard({
           </p>
         )}
 
-        {project.description && (
+        {project.description && (!minimal || isCase) && (
           <p
             className={`mt-4 text-sm leading-6 app-muted ${
               isFeatured ? "line-clamp-6" : isCase ? "line-clamp-5" : "line-clamp-2 sm:line-clamp-3"
@@ -215,14 +225,21 @@ function ProjectGalleryCard({
   project,
   wide,
   priority,
+  minimal,
 }: {
   dictionary: Pick<Dictionary, "common" | "forms">;
   project: ProjectCardData;
   wide: boolean;
   priority: boolean;
+  minimal: boolean;
 }) {
-  const scoreLabel =
-    typeof project.score === "number"
+  // A minimal card names the kind of work where the rating would be.
+  const kind = normalizeProjectKind(project.kind);
+  const sideLabel = minimal
+    ? isPublicProjectKind(kind)
+      ? getProjectKindLabel(kind, dictionary)
+      : null
+    : typeof project.score === "number"
       ? formatScore(project.score, dictionary.common)
       : dictionary.common.fresh;
 
@@ -267,9 +284,11 @@ function ProjectGalleryCard({
         <h3 className="font-display min-w-0 truncate text-sm font-semibold tracking-tight text-[color:var(--foreground)] sm:text-base">
           {project.title}
         </h3>
-        <span className="font-display shrink-0 whitespace-nowrap text-xs font-semibold app-muted">
-          {scoreLabel}
-        </span>
+        {sideLabel ? (
+          <span className="font-display shrink-0 whitespace-nowrap text-xs font-semibold app-muted">
+            {sideLabel}
+          </span>
+        ) : null}
       </div>
     </LocalizedLink>
   );

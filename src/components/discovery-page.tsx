@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { scrollToStartOf } from "@/lib/scroll-to-start";
 import CreatorCard from "@/components/creator-card";
 import ProjectCard from "@/components/project-card";
 import {
@@ -465,6 +466,7 @@ export default function DiscoveryPage({
   const [sort, setSort] = useState<Sort>(initialSort);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(12);
+  const resultsRef = useRef<HTMLElement>(null);
   const [countryId, setCountryId] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(
     initialCategoryId,
@@ -1538,7 +1540,7 @@ export default function DiscoveryPage({
             </section>
           )}
 
-          <section className="rounded-none app-card p-4 sm:rounded-hero sm:p-6">
+          <section ref={resultsRef} className="rounded-none app-card p-4 sm:rounded-hero sm:p-6">
             <h2 className="sr-only">
               {mode === "projects" ? dictionary.common.projects : talentsLabel}
             </h2>
@@ -1631,7 +1633,15 @@ export default function DiscoveryPage({
                     triggerClassName="min-w-[4.5rem]"
                     value={String(perPage)}
                     onChange={(value) => {
-                      setPerPage(Number(value));
+                      const next = Number(value);
+                      // More per page: the list just grows below, so the
+                      // scroll stays where it is. Fewer: the list shrinks
+                      // from under the reader, who would land past its end,
+                      // so start at the first result instead.
+                      if (next < perPage) {
+                        scrollToStartOf(resultsRef.current);
+                      }
+                      setPerPage(next);
                       setPage(1);
                     }}
                     options={[
@@ -1644,7 +1654,10 @@ export default function DiscoveryPage({
                 <Pagination
                   currentPage={page}
                   totalPages={totalPages}
-                  onPageChange={setPage}
+                  onPageChange={(next) => {
+                    setPage(next);
+                    scrollToStartOf(resultsRef.current);
+                  }}
                 />
               </div>
             )}
