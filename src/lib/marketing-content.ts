@@ -46,6 +46,8 @@ const marketingContent = {
         },
       ],
       featureAddress: "searchtalent.dev/u/your-name",
+      // Stands in for the example links when the demo profiles are hidden.
+      featureExamplesFallback: "Browse portfolios",
       browseByRoleTitle: "Browse by role",
       browseByRoleDescription:
         "Start with the role you need and jump straight into public portfolios with live project context.",
@@ -225,6 +227,8 @@ const marketingContent = {
         },
       ],
       featureAddress: "searchtalent.dev/u/ваш-нік",
+      // Замість посилань на приклади, коли демо-профілі приховано.
+      featureExamplesFallback: "Дивитися портфоліо",
       browseByRoleTitle: "Перегляд за ролями",
       browseByRoleDescription:
         "Почніть з потрібної ролі та одразу переходьте до публічних портфоліо з реальними проєктами.",
