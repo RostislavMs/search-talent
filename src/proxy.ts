@@ -52,8 +52,11 @@ export async function proxy(request: NextRequest) {
   return applySecurityHeaders(response);
 }
 
+// The middleware only matters for pages and the API: locale, session, headers.
+// Generated images, feeds, text files and other assets need none of it, and
+// every request it skips is CPU the deployment does not bill.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|robots.txt|llms.txt|sitemap.xml|sitemap.xsl|sitemap/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|bmp)$).*)",
+    "/((?!_next/static|_next/image|\\.well-known/|favicon.ico|robots.txt|llms.txt|sitemap.xml|sitemap.xsl|sitemap/|.*/opengraph-image|.*/twitter-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|bmp|txt|xml|woff2?|webmanifest|map|mp4|webm|pdf)$).*)",
   ],
 };
