@@ -505,9 +505,14 @@ export const getPublicProjectPageData = cache(loadPublicProjectPageData);
 async function loadPublicProfilePageData(
   username: string,
   locale?: string | null,
+  options?: { asGuest?: boolean },
 ): Promise<PublicProfilePageData | null> {
-  noStore();
-  const supabase = await createClient();
+  // As a guest: no session cookie is read, so the page around it can be
+  // cached and served to every visitor (the home hero shows one this way).
+  const asGuest = options?.asGuest === true;
+  const publicClient = asGuest ? createPublicReadOnlyClient() : null;
+  if (!publicClient) noStore();
+  const supabase = publicClient ?? (await createClient());
   const dataClient = createAdminClient() ?? supabase;
 
   // Two rounds of reads: the session and the profile first, then everything
@@ -885,7 +890,16 @@ async function loadPublicProfilePageData(
 }
 
 /** One read per request, shared by generateMetadata and the page. */
-export const getPublicProfilePageData = cache(loadPublicProfilePageData);
+export const getPublicProfilePageData = cache(
+  (username: string, locale?: string | null) =>
+    loadPublicProfilePageData(username, locale),
+);
+
+/** The profile as any guest sees it, without reading the session cookie. */
+export const getGuestProfilePageData = cache(
+  (username: string, locale?: string | null) =>
+    loadPublicProfilePageData(username, locale, { asGuest: true }),
+);
 
 export type UserProjectsPageResult = {
   profile: {

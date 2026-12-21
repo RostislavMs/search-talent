@@ -4,6 +4,7 @@ import FaqAccordion from "@/components/faq-accordion";
 import JsonLd from "@/components/json-ld";
 import { ButtonLink } from "@/components/ui/Button";
 import LocalizedLink from "@/components/ui/localized-link";
+import ViewerSwitch from "@/components/viewer-switch";
 import { buildSignupHref } from "@/lib/auth/redirect";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -15,7 +16,6 @@ import {
   getMetadataBase,
   toBcp47,
 } from "@/lib/seo";
-import { getCurrentUser } from "@/lib/supabase/current-user";
 
 async function resolveLocale(params: Promise<{ locale: string }>): Promise<Locale> {
   const { locale } = await params;
@@ -61,12 +61,18 @@ export default async function ForCompaniesPage({
   const dictionary = getDictionary(locale);
   const copy = dictionary.companies;
   const landing = copy.landing;
-  const isSignedIn = Boolean(await getCurrentUser());
-
-  // A guest signs up first and lands straight on the form afterwards.
-  const primaryCta = isSignedIn
-    ? { href: "/companies/new", label: landing.ctaCreate }
-    : { href: buildSignupHref(locale, "/companies/new"), label: landing.ctaSignup };
+  // A guest signs up first and lands straight on the form afterwards. Both
+  // buttons render and the browser picks one, so the page stays cacheable.
+  const primaryCta = (
+    <ViewerSwitch
+      guest={
+        <ButtonLink href={buildSignupHref(locale, "/companies/new")}>
+          {landing.ctaSignup}
+        </ButtonLink>
+      }
+      signedIn={<ButtonLink href="/companies/new">{landing.ctaCreate}</ButtonLink>}
+    />
+  );
 
   const faqItems = landing.faq.map((item) => ({ question: item.q, answer: item.a }));
 
@@ -98,7 +104,7 @@ export default async function ForCompaniesPage({
             {landing.intro}
           </p>
           <div style={beat(3)} className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href={primaryCta.href}>{primaryCta.label}</ButtonLink>
+            {primaryCta}
             <ButtonLink
               href="/talents"
               variant="ghost"
@@ -187,7 +193,7 @@ export default async function ForCompaniesPage({
         </h2>
         <p className={`mx-auto mt-3 max-w-xl ${BODY}`}>{landing.bottomText}</p>
         <div className="mt-6 flex justify-center">
-          <ButtonLink href={primaryCta.href}>{primaryCta.label}</ButtonLink>
+          {primaryCta}
         </div>
       </section>
     </main>

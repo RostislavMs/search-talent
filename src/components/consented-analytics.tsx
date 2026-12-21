@@ -1,19 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import PlerdyScript from "@/components/plerdy-script";
-import {
-  allowsCookieCategory,
-  cookieConsentUpdatedEvent,
-  type CookieConsent,
-} from "@/lib/cookie-consent";
-
-type ConsentedAnalyticsProps = {
-  initialAllowed: boolean;
-};
+import { useCookieCategory } from "@/lib/use-cookie-consent";
 
 const GA_MEASUREMENT_ID = "G-H24ZSXX8TG";
 
@@ -38,23 +29,10 @@ const GA_MEASUREMENT_ID = "G-H24ZSXX8TG";
  * browser already executed. The legally load-bearing half is that nothing here
  * runs before consent.
  */
-export default function ConsentedAnalytics({
-  initialAllowed,
-}: ConsentedAnalyticsProps) {
-  const [allowed, setAllowed] = useState(initialAllowed);
-
-  useEffect(() => {
-    const handleConsentUpdate = (event: Event) => {
-      const consent = (event as CustomEvent<CookieConsent>).detail;
-      setAllowed(allowsCookieCategory(consent, "analytics"));
-    };
-
-    window.addEventListener(cookieConsentUpdatedEvent, handleConsentUpdate);
-
-    return () => {
-      window.removeEventListener(cookieConsentUpdatedEvent, handleConsentUpdate);
-    };
-  }, []);
+export default function ConsentedAnalytics() {
+  // Read in the browser (pages are shared between visitors); nothing mounts
+  // before hydration, which is also when it mounted before.
+  const allowed = useCookieCategory("analytics");
 
   if (!allowed) {
     return null;

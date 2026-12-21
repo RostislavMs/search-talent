@@ -93,31 +93,22 @@ function MoonIcon({ className }: { className?: string }) {
   );
 }
 
-export default function ThemeToggle({
-  initialTheme,
-  initialCanPersist,
-}: {
-  initialTheme: Theme;
-  /**
-   * Server-computed value: true when the user has already accepted the
-   * "preferences" cookie category. Used as the initial state until the
-   * client-side check runs; without it the choice lasts only for this visit.
-   */
-  initialCanPersist: boolean;
-}) {
+export default function ThemeToggle() {
   const dictionary = useDictionary({ theme: themeCopy });
   // Read the live theme from <html data-theme> so the switch always reflects the
-  // real, current theme — not a prop captured at mount. SSR/hydration use the
-  // server-computed `initialTheme` to avoid a mismatch, then it syncs on mount.
+  // real, current theme — not a prop captured at mount. The page is shared
+  // between visitors, so the server render shows the light default and the
+  // switch syncs right after hydration (the page itself is already painted in
+  // the right theme by ThemeScript).
   const theme = useSyncExternalStore(
     subscribeToTheme,
     getThemeFromDocument,
-    () => initialTheme,
+    (): Theme => "light",
   );
   const canPersist = useSyncExternalStore(
     subscribeToConsent,
     canPersistThemePreference,
-    () => initialCanPersist,
+    () => false,
   );
 
   const isDark = theme === "dark";

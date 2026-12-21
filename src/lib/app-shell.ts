@@ -1,9 +1,3 @@
-import { unstable_noStore as noStore } from "next/cache";
-import { getCookieConsentFromCookies } from "@/lib/cookie-consent-server";
-import {
-  allowsCookieCategory,
-  type CookieConsent,
-} from "@/lib/cookie-consent";
 import { hasVacancyApplications } from "@/lib/db/applications";
 import { hasCompanyMembership } from "@/lib/db/companies";
 import { getMessagingSummary } from "@/lib/db/messages";
@@ -14,26 +8,11 @@ import { getSectionVisibility } from "@/lib/db/section-visibility";
 import type { SectionVisibility } from "@/lib/section-visibility";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
-import { createClient } from "@/lib/supabase/server";
-import { getThemeFromCookies, type Theme } from "@/lib/theme";
+import type { createClient } from "@/lib/supabase/server";
+import type { AppViewer } from "@/lib/app-viewer";
 
-export type AppViewer = {
-  displayName: string | null;
-  email: string | null;
-  username: string | null;
-  avatarUrl: string | null;
-  isAdmin: boolean;
-  /** In a company team: the profile menu then links to /my-space/companies. */
-  hasCompanies: boolean;
-  /** Applied to a vacancy at least once: the menu then links to /my-space/applications. */
-  hasApplications: boolean;
-  /**
-   * The "Messages" icon: shown once the person has a conversation or is in a
-   * company team (an empty inbox is not shown to everyone); `unread` for the
-   * badge before the first poll.
-   */
-  messages: { show: boolean; unread: number };
-} | null;
+export type { AppViewer } from "@/lib/app-viewer";
+
 
 /**
  * Only lets through avatar hosts that next.config.ts allows for the image
@@ -76,78 +55,70 @@ export function normalizeViewerAvatarUrl(value: string | null | undefined) {
   }
 }
 
+/**
+ * What every page's shell needs and every visitor shares: the dictionary, the
+ * active popup and which sections are on. Nothing here reads cookies, so the
+ * pages around it can be cached; the viewer is loaded by the header from
+ * /api/viewer (see lib/viewer-client).
+ */
 export async function getAppShellData(locale: Locale): Promise<{
   dictionary: Dictionary;
-  initialConsent: CookieConsent | null;
-  initialTheme: Theme;
-  initialCanPersistTheme: boolean;
-  isSignedIn: boolean;
-  viewer: AppViewer;
   activePopup: ActivePopup | null;
   sections: SectionVisibility;
 }> {
-  noStore();
+  const [activePopup, sections] = await Promise.all([
+    getActivePopup(locale),
+    getSectionVisibility(),
+  ]);
 
-  const supabase = await createClient();
-  const [{ data: auth }, initialConsent, initialTheme, activePopup, sections] =
-    await Promise.all([
-      supabase.auth.getUser(),
-      getCookieConsentFromCookies(),
-      getThemeFromCookies(),
-      getActivePopup(locale),
-      getSectionVisibility(),
-    ]);
+  return { dictionary: getDictionary(locale), activePopup, sections };
+}
 
-  const user = auth.user;
+type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
 
-  let viewer: AppViewer = null;
+/** The signed-in person for the header, or null for a guest. */
+export async function loadViewer(supabase: ServerSupabase): Promise<AppViewer> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  if (user) {
-    const [profile, { data: adminRecord }, hasCompanies, hasApplications, messaging] = await Promise.all([
-      ensureProfileForUser(supabase, user),
-      supabase
-        .from("platform_admins")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle(),
-      // False on any error, including before the companies migration runs.
-      hasCompanyMembership(supabase, user.id),
-      // False on any error, including before the applications migration runs.
-      hasVacancyApplications(supabase, user.id),
-      // Empty on any error, including before the messages migration runs.
-      getMessagingSummary(supabase),
-      // Product metrics: last activity, for retention. The database only writes
-      // when the stored value is over an hour old, and a failure (e.g. before the
-      // migration) must not cost the page anything, so the result is ignored.
-      supabase.rpc("touch_user_activity").then(
-        () => null,
-        () => null,
-      ),
-    ]);
-
-    viewer = {
-      displayName: profile?.name || null,
-      email: user.email || null,
-      username: profile?.username || null,
-      avatarUrl: normalizeViewerAvatarUrl(profile?.avatar_url),
-      isAdmin: Boolean(adminRecord),
-      hasCompanies,
-      hasApplications,
-      messages: {
-        show: messaging.hasConversations || hasCompanies,
-        unread: summaryBadgeCount(messaging),
-      },
-    };
+  if (!user) {
+    return null;
   }
 
+  const [profile, { data: adminRecord }, hasCompanies, hasApplications, messaging] = await Promise.all([
+    ensureProfileForUser(supabase, user),
+    supabase
+      .from("platform_admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    // False on any error, including before the companies migration runs.
+    hasCompanyMembership(supabase, user.id),
+    // False on any error, including before the applications migration runs.
+    hasVacancyApplications(supabase, user.id),
+    // Empty on any error, including before the messages migration runs.
+    getMessagingSummary(supabase),
+    // Product metrics: last activity, for retention. The database only writes
+    // when the stored value is over an hour old, and a failure (e.g. before the
+    // migration) must not cost the page anything, so the result is ignored.
+    supabase.rpc("touch_user_activity").then(
+      () => null,
+      () => null,
+    ),
+  ]);
+
   return {
-    dictionary: getDictionary(locale),
-    initialConsent,
-    initialTheme,
-    initialCanPersistTheme: allowsCookieCategory(initialConsent, "preferences"),
-    isSignedIn: Boolean(user),
-    viewer,
-    activePopup,
-    sections,
+    displayName: profile?.name || null,
+    email: user.email || null,
+    username: profile?.username || null,
+    avatarUrl: normalizeViewerAvatarUrl(profile?.avatar_url),
+    isAdmin: Boolean(adminRecord),
+    hasCompanies,
+    hasApplications,
+    messages: {
+      show: messaging.hasConversations || hasCompanies,
+      unread: summaryBadgeCount(messaging),
+    },
   };
 }

@@ -72,6 +72,8 @@ export default function HeaderNav({
       indicator.style.width = `${pos.width}px`;
       indicator.style.transform = `translate3d(${pos.left}px, 0, 0)`;
       indicator.style.opacity = "1";
+      // From here the sliding pill paints the active link's background.
+      container.dataset.ready = "";
     };
 
     const applyImmediate = () => {
@@ -118,7 +120,7 @@ export default function HeaderNav({
   return (
     <div
       ref={containerRef}
-      className="relative inline-flex items-center gap-1"
+      className="group/nav relative inline-flex items-center gap-1"
     >
       <span
         ref={indicatorRef}
@@ -136,8 +138,11 @@ export default function HeaderNav({
             }}
             className={[
               "relative z-10 rounded-full px-3 py-2 text-sm font-medium transition-colors duration-250",
+              // Until the sliding pill is measured (the page is painted before
+              // scripts run), the active link carries its own background, or its
+              // light text would sit on the light bar unseen.
               isActive
-                ? "text-[color:var(--background)]"
+                ? "bg-[color:var(--foreground)] text-[color:var(--background)] group-data-[ready]/nav:bg-transparent"
                 : "text-[color:var(--muted-foreground)] hover:text-[color:var(--foreground)]",
             ].join(" ")}
           >

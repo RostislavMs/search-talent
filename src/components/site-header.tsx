@@ -18,19 +18,8 @@ import LocalizedLink from "@/components/ui/localized-link";
 import OptimizedImage from "@/components/ui/optimized-image";
 import { stripLocaleFromPathname } from "@/lib/i18n/config";
 import type { SectionVisibility } from "@/lib/section-visibility";
-import type { Theme } from "@/lib/theme";
+import { useViewer } from "@/lib/viewer-client";
 import { useLoginHref } from "@/lib/auth/use-login-href";
-
-type Viewer = {
-  displayName: string | null;
-  email: string | null;
-  username: string | null;
-  avatarUrl: string | null;
-  isAdmin: boolean;
-  hasCompanies?: boolean;
-  hasApplications?: boolean;
-  messages?: { show: boolean; unread: number };
-} | null;
 
 /**
  * Only the strings the header shows. Props of a client component travel to the
@@ -46,25 +35,29 @@ export type SiteHeaderDictionary = {
 
 type SiteHeaderProps = {
   dictionary: SiteHeaderDictionary;
-  viewer: Viewer;
   /**
    * Audience-dependent sections (polls, discussions, news, analytics) only get
    * a menu entry once there is enough activity to fill them — see
    * lib/constants/visibility. Their pages stay reachable by URL either way.
    */
   sections: SectionVisibility;
-  initialTheme: Theme;
-  initialCanPersistTheme: boolean;
 };
 
 export default function SiteHeader({
   dictionary,
-  viewer,
   sections,
-  initialTheme,
-  initialCanPersistTheme,
 }: SiteHeaderProps) {
-  const pathname = stripLocaleFromPathname(usePathname() || "/");
+  const rawPathname = usePathname() || "/";
+  const pathname = stripLocaleFromPathname(rawPathname);
+  // The page is cached and the same for everyone, so the viewer is loaded here
+  // (rechecked on navigation). Until it is known, the header shows both shapes
+  // and CSS keeps one: the sign-in buttons for a guest, placeholders the size
+  // of the signed-in icons when ThemeScript found a session (html[data-viewer]),
+  // so nothing in the bar moves when the viewer arrives.
+  const viewerState = useViewer(rawPathname);
+  const viewer = viewerState.viewer;
+  const viewerPending =
+    viewerState.status === "unknown" || viewerState.status === "loading";
   const loginHref = useLoginHref();
   const headerRef = useRef<HTMLElement>(null);
   const profileMenuRef = useRef<HTMLDetailsElement>(null);
@@ -348,6 +341,14 @@ export default function SiteHeader({
     ].join(" ");
   // The two mobile triggers (navigation + profile) share one round icon-only
   // style so they line up with the notifications bell.
+  // Same box as the messages / bell buttons and the avatar, without content.
+  const iconPlaceholderClass = buttonStyles({
+    size: "sm",
+    variant: "secondary",
+    className: "pointer-events-none h-11 w-11 p-0",
+  });
+  const avatarPlaceholderClass =
+    "block h-8 w-8 rounded-full border border-white/15 bg-[color:var(--surface-muted)]";
   const mobileTriggerClasses = (active: boolean) =>
     [
       `inline-flex h-11 w-11 cursor-pointer list-none select-none items-center justify-center rounded-full border ${pressable} [&::-webkit-details-marker]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]`,
@@ -431,16 +432,18 @@ export default function SiteHeader({
             mobile both move into the menu (below) to keep the bar clean. */}
         <div className="hidden items-center gap-2 lg:flex">
           <LanguageSwitcher />
-          <ThemeToggle
-            initialTheme={initialTheme}
-            initialCanPersist={initialCanPersistTheme}
-          />
+          <ThemeToggle />
         </div>
 
         {viewer ? (
           <div className="hidden items-center gap-2 lg:flex">
             {viewer.messages?.show ? <MessagesNavLink copy={dictionary.messages} initialCount={viewer.messages.unread} /> : null}
             <NotificationsBell />
+          </div>
+        ) : viewerPending ? (
+          <div className="viewer-ph-signed hidden items-center gap-2 lg:flex" aria-hidden="true">
+            <span className={`viewer-ph-messages ${iconPlaceholderClass}`} />
+            <span className={iconPlaceholderClass} />
           </div>
         ) : null}
 
@@ -537,19 +540,26 @@ export default function SiteHeader({
             </>
           ) : (
             <>
-              <LocalizedLink
-                href={loginHref}
-                className={buttonStyles({ variant: "ghost", size: "sm" })}
-              >
-                {dictionary.nav.login}
-              </LocalizedLink>
+              <div className="viewer-ph-guest flex items-center gap-2">
+                <LocalizedLink
+                  href={loginHref}
+                  className={buttonStyles({ variant: "ghost", size: "sm" })}
+                >
+                  {dictionary.nav.login}
+                </LocalizedLink>
 
-              <LocalizedLink
-                href="/signup"
-                className={buttonStyles({ size: "sm" })}
-              >
-                {dictionary.nav.signup}
-              </LocalizedLink>
+                <LocalizedLink
+                  href="/signup"
+                  className={buttonStyles({ size: "sm" })}
+                >
+                  {dictionary.nav.signup}
+                </LocalizedLink>
+              </div>
+              {viewerPending ? (
+                <span className={`viewer-ph-signed ${menuTriggerClasses(false)}`} aria-hidden="true">
+                  <span className={avatarPlaceholderClass} />
+                </span>
+              ) : null}
             </>
           )}
         </div>
@@ -560,6 +570,15 @@ export default function SiteHeader({
         <div className="ml-auto flex items-center gap-2 lg:hidden">
           {viewer?.messages?.show ? <MessagesNavLink copy={dictionary.messages} initialCount={viewer.messages.unread} /> : null}
           {viewer ? <NotificationsBell mode="link" /> : null}
+          {viewerPending ? (
+            <span className="viewer-ph-signed flex items-center gap-2" aria-hidden="true">
+              <span className={`viewer-ph-messages ${iconPlaceholderClass}`} />
+              <span className={iconPlaceholderClass} />
+              <span className={mobileTriggerClasses(false)}>
+                <span className={avatarPlaceholderClass} />
+              </span>
+            </span>
+          ) : null}
 
           {viewer ? (
             <details ref={mobileProfileMenuRef} className="relative">
@@ -749,13 +768,10 @@ export default function SiteHeader({
                         captions or boxes around them. */}
                     <div className="flex items-center justify-between gap-2">
                       <LanguageSwitcher />
-                      <ThemeToggle
-                        initialTheme={initialTheme}
-                        initialCanPersist={initialCanPersistTheme}
-                      />
+                      <ThemeToggle />
                     </div>
 
-                    {viewer ? null : (
+                    {viewer || viewerPending ? null : (
                       <div className="mt-2 grid grid-cols-1 gap-2">
                         <LocalizedLink
                           href="/signup"

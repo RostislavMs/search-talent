@@ -16,6 +16,7 @@ import {
   persistCookieConsent,
   type CookieConsent,
 } from "@/lib/cookie-consent";
+import { useCookieConsent } from "@/lib/use-cookie-consent";
 import { useDictionary } from "@/lib/i18n/client";
 import { cookieConsentCopy } from "@/lib/i18n/copy/cookie-consent";
 import {
@@ -24,20 +25,14 @@ import {
   persistThemePreference,
 } from "@/lib/theme-client";
 
-type CookieConsentBannerProps = {
-  initialConsent: CookieConsent | null;
-};
-
-export default function CookieConsentBanner({
-  initialConsent,
-}: CookieConsentBannerProps) {
+export default function CookieConsentBanner() {
   const dictionary = useDictionary({ cookieConsent: cookieConsentCopy });
   const pathname = usePathname();
-  const [consent, setConsent] = useState(initialConsent);
+  // `undefined` until hydrated: the page is shared between visitors, so only
+  // the browser knows whether this one has answered. Nothing shows till then.
+  const consent = useCookieConsent();
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
-  const [draft, setDraft] = useState(
-    initialConsent?.categories ?? buildEssentialOnlyConsent().categories,
-  );
+  const [draft, setDraft] = useState(buildEssentialOnlyConsent().categories);
 
   // The banner is suppressed on the auth screens, never skipped: an unanswered
   // consent keeps every optional category off, so the visitor simply gets asked
@@ -79,7 +74,6 @@ export default function CookieConsentBanner({
       clearThemePreferencePersistence();
     }
 
-    setConsent(nextConsent);
     setDraft(nextConsent.categories);
     setIsPreferencesOpen(false);
     emitCookieConsentUpdated(nextConsent);

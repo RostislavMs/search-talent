@@ -4,7 +4,7 @@ import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { buildMetadata } from "@/lib/seo";
 
-export { default } from "@/app/(auth)/reset-password/page";
+export { default } from "@/components/auth/pages/reset-password-page";
 
 async function getLocaleValue(params: Promise<{ locale: string }>) {
   const { locale } = await params;

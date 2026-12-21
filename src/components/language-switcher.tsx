@@ -1,32 +1,36 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import type { FocusEvent, PointerEvent } from "react";
+import { usePathname } from "next/navigation";
 import { switchLocalePathname, type Locale } from "@/lib/i18n/config";
+import { rememberLocaleChoice } from "@/lib/i18n/locale-cookie";
 import { useCurrentLocale, useDictionary } from "@/lib/i18n/client";
 import { languageCopy } from "@/lib/i18n/copy/language";
 
 export default function LanguageSwitcher() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const locale = useCurrentLocale();
   const dictionary = useDictionary({ language: languageCopy });
 
-  const buildTargetHref = (targetLocale: Locale) => {
-    const search = searchParams.toString();
-    const base = switchLocalePathname(pathname, targetLocale);
-
-    return search ? `${base}?${search}` : base;
+  // The query (filters, page) joins the link only once the pointer or focus
+  // reaches it: reading it during render (useSearchParams) would stop every
+  // page from being cached, since the header is on all of them.
+  const keepQuery = (event: FocusEvent<HTMLAnchorElement> | PointerEvent<HTMLAnchorElement>) => {
+    event.currentTarget.search = window.location.search;
   };
 
   return (
     <div className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] bg-[color:var(--surface)] p-1 lg:p-0.5">
-      {(["uk", "en"] as const).map((item) => {
+      {(["uk", "en"] as const).map((item: Locale) => {
         const active = locale === item;
 
         return (
           <a
             key={item}
-            href={buildTargetHref(item)}
+            href={switchLocalePathname(pathname, item)}
+            onPointerEnter={keepQuery}
+            onFocus={keepQuery}
+            onClick={() => rememberLocaleChoice(item)}
             className={[
               "rounded-full px-3 py-2 text-xs font-medium transition-colors lg:px-2.5 lg:py-1",
               active

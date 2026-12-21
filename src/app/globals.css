@@ -1907,3 +1907,12 @@ body {
 ::view-transition-new(root) {
   z-index: 1;
 }
+/* Header placeholders while the viewer loads (site-header, viewer-client).
+   ThemeScript sets <html data-viewer> before first paint when a session cookie
+   is there: "2" (bell + avatar), "3" (with messages) or "1" (shape unknown).
+   Unlayered on purpose, so it wins over the `lg:flex` utilities. */
+html:not([data-viewer]) .viewer-ph-signed,
+html[data-viewer] .viewer-ph-guest,
+html:not([data-viewer="3"]) .viewer-ph-messages {
+  display: none;
+}

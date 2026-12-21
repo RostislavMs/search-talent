@@ -16,6 +16,7 @@ import Art from "@/components/ui/art";
 import { ButtonLink } from "@/components/ui/Button";
 import LocalizedLink from "@/components/ui/localized-link";
 import MediaSplit from "@/components/ui/media-split";
+import ViewerSwitch from "@/components/viewer-switch";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { beat } from "@/lib/motion";
@@ -25,7 +26,6 @@ import {
   getMetadataBase,
   toBcp47,
 } from "@/lib/seo";
-import { getCurrentUser } from "@/lib/supabase/current-user";
 
 async function getLocaleValue(params: Promise<{ locale: string }>) {
   const { locale } = await params;
@@ -173,17 +173,27 @@ export default async function AboutPage({
 }) {
   const locale = await getLocaleValue(params);
   const dictionary = getDictionary(locale);
-  const isSignedIn = Boolean(await getCurrentUser());
 
   const about = dictionary.aboutPage;
 
   // Both call-to-action pairs point at the next useful step rather than a fixed
   // one: someone who already has an account has nothing to gain from "create
-  // your profile", so they are pointed at publishing instead.
-  const primaryCta = {
-    href: isSignedIn ? "/projects/new" : "/signup",
-    label: isSignedIn ? about.ctaPrimaryAuthed : about.ctaPrimary,
-  };
+  // your profile", so they are pointed at publishing instead. Both render and
+  // the browser picks one, so the page stays cacheable.
+  const primaryCta = (className?: string) => (
+    <ViewerSwitch
+      guest={
+        <ButtonLink href="/signup" className={className}>
+          {about.ctaPrimary}
+        </ButtonLink>
+      }
+      signedIn={
+        <ButtonLink href="/projects/new" className={className}>
+          {about.ctaPrimaryAuthed}
+        </ButtonLink>
+      }
+    />
+  );
 
   return (
     <main className="mx-auto max-w-[88rem] px-0 py-10 sm:px-6">
@@ -247,7 +257,7 @@ export default async function AboutPage({
               ))}
             </ul>
             <div style={beat(3)} className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink href={primaryCta.href}>{primaryCta.label}</ButtonLink>
+              {primaryCta()}
               <ButtonLink
                 href="/talents"
                 variant="ghost"
@@ -435,9 +445,7 @@ export default async function AboutPage({
             <p className={`mt-3 max-w-xl ${BODY}`}>{about.ctaText}</p>
           </div>
           <div style={beat(1)} className="flex flex-col gap-3 sm:shrink-0 sm:flex-row">
-            <ButtonLink href={primaryCta.href} className="w-full sm:w-auto">
-              {primaryCta.label}
-            </ButtonLink>
+            {primaryCta("w-full sm:w-auto")}
             <ButtonLink href="/talents" variant="secondary" className="w-full sm:w-auto">
               {about.ctaSecondary}
             </ButtonLink>

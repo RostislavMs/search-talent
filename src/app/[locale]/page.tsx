@@ -10,6 +10,7 @@ import { HeroExampleSkeleton } from "@/components/skeletons/hero-skeletons";
 import { ButtonLink } from "@/components/ui/Button";
 import LocalizedLink from "@/components/ui/localized-link";
 import ProjectCard from "@/components/project-card";
+import ViewerSwitch from "@/components/viewer-switch";
 import {
   getHeroExamplePortfolio,
   getHomeRecentWork,
@@ -22,7 +23,6 @@ import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 import { isRankingReady } from "@/lib/leaderboard-display";
 import { getMarketingContent } from "@/lib/marketing-content";
 import { beat } from "@/lib/motion";
-import { getCurrentUser } from "@/lib/supabase/current-user";
 import {
   buildMetadata,
   buildOrganizationSchema,
@@ -125,7 +125,6 @@ export default async function LocalizedHomePage({
 }) {
   const locale = (await getLocaleValue(params)) as Locale;
   const dictionary = getDictionary(locale);
-  const isSignedIn = Boolean(await getCurrentUser());
 
   const organizationSchema = buildOrganizationSchema();
   const webSiteSchema = buildWebSiteSchema();
@@ -185,39 +184,47 @@ export default async function LocalizedHomePage({
             >
               {/* Both states follow the subtitle's two verbs — show your work,
                   style your page: a guest starts the portfolio, a signed-in
-                  author adds work or opens the theme editor. */}
-              <ButtonLink
-                href={isSignedIn ? "/projects/new" : "/signup"}
-                size="lg"
-                className="w-full sm:w-auto"
-              >
-                {isSignedIn
-                  ? dictionary.home.ctaAddWork
-                  : dictionary.home.ctaCreateProfile}
-              </ButtonLink>
-              {isSignedIn ? (
-                <HeroSecondaryLink
-                  href="/profile/edit?section=theme"
-                  label={dictionary.home.ctaStylePage}
-                />
-              ) : (
-                <Suspense
-                  fallback={
+                  author adds work or opens the theme editor. Both render here
+                  and the browser picks one, so the page stays cacheable. */}
+              <ViewerSwitch
+                guest={
+                  <>
+                    <ButtonLink href="/signup" size="lg" className="w-full sm:w-auto">
+                      {dictionary.home.ctaCreateProfile}
+                    </ButtonLink>
+                    <Suspense
+                      fallback={
+                        <HeroSecondaryLink
+                          href="/talents"
+                          label={dictionary.home.ctaSeeExample}
+                        />
+                      }
+                    >
+                      <HeroExampleLink dictionary={dictionary} />
+                    </Suspense>
+                  </>
+                }
+                signedIn={
+                  <>
+                    <ButtonLink href="/projects/new" size="lg" className="w-full sm:w-auto">
+                      {dictionary.home.ctaAddWork}
+                    </ButtonLink>
                     <HeroSecondaryLink
-                      href="/talents"
-                      label={dictionary.home.ctaSeeExample}
+                      href="/profile/edit?section=theme"
+                      label={dictionary.home.ctaStylePage}
                     />
-                  }
-                >
-                  <HeroExampleLink dictionary={dictionary} />
-                </Suspense>
-              )}
+                  </>
+                }
+              />
             </div>
-            {isSignedIn ? null : (
-              <p style={beat(3)} className="mt-4 text-sm text-white/65">
-                {dictionary.home.heroNote}
-              </p>
-            )}
+            <ViewerSwitch
+              guest={
+                <p style={beat(3)} className="mt-4 text-sm text-white/65">
+                  {dictionary.home.heroNote}
+                </p>
+              }
+              signedIn={null}
+            />
           </div>
 
           {/*
