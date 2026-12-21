@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { apiFetch } from "@/lib/api-client";
-import {
-  allowsCookieCategory,
-  cookieConsentUpdatedEvent,
-  type CookieConsent,
-} from "@/lib/cookie-consent";
+import { useCookieCategory } from "@/lib/use-cookie-consent";
+import { useViewer } from "@/lib/viewer-client";
 import {
   buildFirstTouch,
   FIRST_TOUCH_STORAGE_KEY,
@@ -48,28 +45,21 @@ function getLandingUrl(): string {
  * value; an account that already exists never starts a new record, because its
  * sign-up happened before anything we could see.
  */
-export default function FirstTouchTracker({
-  initialAllowed,
-  isSignedIn,
-}: {
-  initialAllowed: boolean;
-  isSignedIn: boolean;
-}) {
-  const [allowed, setAllowed] = useState(initialAllowed);
+export default function FirstTouchTracker() {
+  const allowed = useCookieCategory("analytics");
+  const viewer = useViewer();
+  // Neither is known before hydration, and the viewer may still be loading:
+  // acting on a guess would wipe a stored record or start one for an account.
+  const settled =
+    allowed !== undefined &&
+    (viewer.status === "guest" || viewer.status === "signed-in");
+  const isSignedIn = viewer.status === "signed-in";
 
   useEffect(() => {
-    const handleConsentUpdate = (event: Event) => {
-      const consent = (event as CustomEvent<CookieConsent>).detail;
-      setAllowed(allowsCookieCategory(consent, "analytics"));
-    };
+    if (!settled) {
+      return;
+    }
 
-    window.addEventListener(cookieConsentUpdatedEvent, handleConsentUpdate);
-    return () => {
-      window.removeEventListener(cookieConsentUpdatedEvent, handleConsentUpdate);
-    };
-  }, []);
-
-  useEffect(() => {
     if (!allowed) {
       writeStorage(null);
       return;
@@ -106,7 +96,7 @@ export default function FirstTouchTracker({
         writeStorage(serializeFirstTouch({ ...stored, sent: true }));
       }
     });
-  }, [allowed, isSignedIn]);
+  }, [allowed, isSignedIn, settled]);
 
   return null;
 }

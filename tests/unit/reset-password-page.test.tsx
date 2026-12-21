@@ -34,7 +34,7 @@ vi.mock("@/components/ui/Button", () => ({
   ),
 }));
 
-import ResetPasswordPage from "@/app/(auth)/reset-password/page";
+import ResetPasswordPage from "@/components/auth/pages/reset-password-page";
 
 const NEW_PASSWORD = "NewPassw0rd";
 

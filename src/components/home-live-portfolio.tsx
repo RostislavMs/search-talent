@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import PublicProfileShowcase from "@/components/public-profile-showcase";
 import LocalizedLink from "@/components/ui/localized-link";
 import ScaledPreview from "@/components/ui/scaled-preview";
-import { getPublicProfilePageData } from "@/lib/db/public";
+import { getGuestProfilePageData } from "@/lib/db/public";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { toProfileVisitorView } from "@/lib/profile-visitor-view";
 import { getSiteUrl } from "@/lib/seo";
@@ -29,7 +29,8 @@ export default async function HomeLivePortfolio({
   dictionary: Dictionary;
   fallback: ReactNode;
 }) {
-  const data = await getPublicProfilePageData(username, locale).catch(() => null);
+  // Read as a guest: the home page is cached and the same for every visitor.
+  const data = await getGuestProfilePageData(username, locale).catch(() => null);
 
   if (!data) {
     return fallback;

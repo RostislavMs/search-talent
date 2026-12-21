@@ -9,9 +9,13 @@ import SiteHeader from "@/components/site-header";
 import SitePopup from "@/components/site-popup";
 import { ToastProvider } from "@/components/ui/toast";
 import { getAppShellData } from "@/lib/app-shell";
-import { allowsCookieCategory } from "@/lib/cookie-consent";
 import type { Locale } from "@/lib/i18n/config";
 
+/**
+ * Header, footer and the site-wide helpers around every page. It renders the
+ * same for every visitor — the viewer, theme and cookie consent are read in the
+ * browser — so it never stops a page from being cached.
+ */
 export default async function AppShell({
   children,
   locale,
@@ -19,16 +23,7 @@ export default async function AppShell({
   children: ReactNode;
   locale: Locale;
 }) {
-  const {
-    dictionary,
-    initialConsent,
-    initialTheme,
-    initialCanPersistTheme,
-    isSignedIn,
-    viewer,
-    activePopup,
-    sections,
-  } = await getAppShellData(locale);
+  const { dictionary, activePopup, sections } = await getAppShellData(locale);
 
   return (
     <ToastProvider>
@@ -44,23 +39,17 @@ export default async function AppShell({
             unreadLabel: dictionary.messages.unreadLabel,
           },
         }}
-        viewer={viewer}
         sections={sections}
-        initialTheme={initialTheme}
-        initialCanPersistTheme={initialCanPersistTheme}
       />
       <div className="flex-1">{children}</div>
       <SiteFooterSlot>
         <SiteFooter dictionary={dictionary} />
       </SiteFooterSlot>
-      <CookieConsentBanner initialConsent={initialConsent} />
+      <CookieConsentBanner />
       <SitePopup popup={activePopup} />
       {/* Renders nothing; with analytics consent, remembers where a guest came
           from and reports it once after sign-up (product metrics). */}
-      <FirstTouchTracker
-        initialAllowed={allowsCookieCategory(initialConsent, "analytics")}
-        isSignedIn={isSignedIn}
-      />
+      <FirstTouchTracker />
       {/* Renders nothing until a previewable link is hovered; the card copy
           itself arrives already localized from /api/link-preview, so only the
           loading label crosses into the client bundle. */}

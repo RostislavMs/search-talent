@@ -42,12 +42,10 @@ export async function proxy(request: NextRequest) {
     return applySecurityHeaders(redirect);
   }
 
+  // No locale cookie here: a page response that sets a cookie is never stored
+  // by the CDN, so every cached page would be rendered again. The language
+  // switcher remembers the reader's choice instead.
   const response = await updateSession(request);
-  response.cookies.set(localeCookieName, maybeLocale, {
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: "lax",
-  });
 
   return applySecurityHeaders(response);
 }

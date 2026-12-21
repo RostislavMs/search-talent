@@ -48,6 +48,11 @@ if (r2Hostname) {
 }
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // The root layout is app/[locale]/layout.tsx, so a URL outside every route
+    // has no layout to render in; app/global-not-found.tsx is its 404.
+    globalNotFound: true,
+  },
   images: {
     remotePatterns,
     formats: ["image/avif", "image/webp"],
